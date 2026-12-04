@@ -1,0 +1,146 @@
+# Barcode Studio
+
+> **Edition: v1.3-free.** No license system. Customer details are switched off by
+> `FEATURE_CUSTOMER_DETAILS` in `src/shared/edition.ts` (set it to `true` and rebuild
+> to turn them back on). See `docs/CHANGELOG-v1.3-free.md`.
+
+An offline Windows desktop application for creating, validating, verifying and
+exporting standards-compliant barcodes. **Created by rsLozano.**
+
+![screenshot](../download/barcode-studio-verification/ui/main-window.png)
+
+v1.1.0 — extended symbology coverage (38 types), batch generation (1–20 at
+once), standard size profiles with *Restore default sizes*, and an incremental
+build number embedded in the app and every export.
+
+## Feature summary
+
+- **38 barcode types**, grouped in the UI like a generator menu:
+  - **Retail** — EAN-13, EAN-8, UPC-A, UPC-E, ISBN (Bookland EAN-13), ISSN.
+  - **Logistics & GS1** — ITF-14, EAN-14 (GTIN-14), SSCC-18 (EAN-18),
+    GS1-128 (EAN-128), GS1 DataBar Omnidirectional (RSS-14), DataBar Stacked,
+    DataBar Limited, DataBar Expanded.
+  - **Linear** — Code 128, Code 39, Code 93, Code 11, Codabar,
+    Codabar (rationalized), Interleaved 2 of 5, Standard 2 of 5 (Industrial),
+    Matrix 2 of 5, MSI Plessey, Code 16K.
+  - **Postal, pharma & other** — Code 32 (Italian Pharmacode), Deutsche Post
+    Identcode, Deutsche Post Leitcode, Pharmacode (one track),
+    Pharmacode (two track), POSTNET, PLANET, Royal Mail RM4SCC.
+  - **2D** — QR Code, Data Matrix, GS1 DataMatrix, PDF417, Aztec Code.
+- **Batch generation (1–20 barcodes at once)** — paste one data value per line,
+  preview every symbol as a card grid, then export either a multi-page PDF
+  (one page per barcode) or individually numbered files in any export format,
+  with per-item verification and a printable batch verification report.
+- **Standard barcode sizes are the defaults.** Every symbology ships with its
+  standard size profile (GS1 nominal magnification, reference module widths,
+  recommended quiet zones — shown in the properties panel). *Restore default
+  sizes* reapplies that profile at any time; custom sizes remain fully
+  available and saved projects keep their own settings.
+- **Validation you can trust**
+  - Check digits are generated and verified (GS1 mod-10, ITF-14, Code 39
+    mod-43, Code 93 C/K, Code 11 C/K, MSI mod-10, Deutsche Post 4/9, ISBN-10,
+    ISSN, POSTNET/PLANET, RM4SCC). A wrong check digit is an error, never
+    silently corrected — the only automatic change is *adding* a missing check
+    digit, and a strict "validate my check digit" mode disables even that.
+  - GS1 Application Identifiers are parsed and validated against a curated
+    table (fixed/variable lengths, date and decimal formats). Unknown AIs are
+    rejected, FNC1 separators are placed exactly per the GS1 General
+    Specifications, and plain Code 128 is clearly distinguished from GS1-128.
+  - Every error message explains what to change in plain language. User data
+    is never truncated or reinterpreted.
+- **Live preview** with quiet-zone guides, guard-bar extensions and
+  human-readable text laid out per symbology (ISBN/ISSN print their "ISBN …"/
+  "ISSN …" line above the bars).
+- **Scannability warnings** — low contrast, red bars, module size below spec,
+  quiet zones too small, bar height below 15% of width, low raster DPI.
+- **Presets** — retail packaging, carton label (ITF-14), shipping label
+  (GS1-128), QR web link, part marking, healthcare GS1 DataMatrix.
+- **Export formats**
+  - Vector: **.AI** (Illustrator-compatible PDF-based workflow), SVG, PDF,
+    EPS, DXF (R12, millimetre units).
+  - Raster: PNG (transparent or solid), JPEG (quality setting + compression
+    warning), TIFF (DPI metadata).
+  - A settings summary (encoded data, module size, physical size, background,
+    format-specific options) is shown before every export.
+- **Verification** — after each export the symbol is rasterised at high
+  resolution and decoded with the ZXing engine; the decoded data is compared
+  with the original input element-by-element (GS1 included) and shown in the
+  app. For symbologies without a software decoder in the verification engine,
+  the app reports an honest *structural verification* result instead of
+  pretending to decode. A printable **verification report** opens in your
+  browser (single exports and batches).
+- **Project files** — versioned `.bsproj` JSON documents (data + settings,
+  separate from exported artwork) with a migration-aware loader and a
+  recent-projects list.
+- **Offline & private** — no network access of any kind, no telemetry, no
+  account. Keyboard accessible throughout (menu accelerators, Enter on the
+  preview opens the export dialog, focus-visible states, ARIA live regions).
+- **Provenance in every file** — export metadata (PDF producer/creator, EPS
+  `%%Creator`, SVG `<desc>`, DXF comment) embeds
+  `Barcode Studio <version> (build <n>) — created by rsLozano`. The build
+  number increments automatically with every compile (`build.json`,
+  `scripts/bump-build.js`) and is shown in the title bar, the About dialog and
+  the top bar.
+
+## Development
+
+```bash
+npm ci          # install dependencies
+npm run build   # bump build number + tsc + esbuild renderer bundle
+npm test        # 86 unit/structural/round-trip tests
+npm start       # run the Electron app
+npm run verify:samples   # export one sample per symbology in all formats + verification
+npm run dist    # Windows NSIS installer (requires Windows or wine; see below)
+```
+
+## Windows packaging
+
+Two supported paths:
+
+1. **On Windows (or any machine):** push this project to a GitHub repository —
+   the included workflow `.github/workflows/build-windows.yml` builds the
+   NSIS installer (`BarcodeStudio-Setup-1.1.0.exe`) on `windows-latest` and
+   uploads it as an artifact.
+2. **Locally on Windows:** `npm ci && npm run build && npx electron-builder --win nsis --x64`.
+   The output is written to `release/`.
+
+A ready-made **portable build** (`release/win-unpacked/Barcode Studio.exe`) is
+also produced by the same pipeline; it runs on Windows 10/11 x64 without
+installation.
+
+> The build is intentionally unsigned. Windows SmartScreen shows a one-time
+> warning on first run — choose *More info → Run anyway*. Code signing only
+> becomes necessary for enterprise deployment.
+
+## Architecture
+
+```
+src/
+  shared/            # engine (used by main, renderer and tests)
+    symbologies.ts   # registry: 38 symbologies, standard size profiles
+    validators.ts    # plain-language validation, check-digit policy
+    check-digits.ts  # GS1 mod-10, mod-43/47, Code 11 C/K, MSI, 4/9, ISBN/ISSN…
+    gs1-ais.ts       # AI table + parser (paren & raw forms, FNC1 rules)
+    geometry.ts      # bwip-js raw output -> exact module geometry + HRI layout
+    branding.ts      # generated build identity (version, build number, author)
+    export/          # layout, svg, pdf (+AI, +multi-page), eps, dxf, raster
+    verify.ts        # ZXing decode + element-wise comparison + coverage table
+    project.ts       # versioned project files
+  main/              # Electron main process (window, secure IPC, batch, recents)
+  preload/           # contextBridge API (no Node in the renderer)
+  renderer/          # UI (vanilla TypeScript, bundled with esbuild)
+  tests/             # node:test suites + verify-samples generator
+assets/fonts/        # Liberation Sans (SIL OFL 1.1) for raster HRI text
+```
+
+Every export format is generated from the **same** geometry model (never from
+screenshots): bars are exact rectangles in module coordinates, 2D symbols are
+module grids, human-readable text is placed per symbology (guard-bar
+extensions for EAN/UPC, bearer-bar frame for ITF-14, encoder-provided postal
+formatting).
+
+## Licensing
+
+Application code: MIT (see `LICENSE`). Third-party packages and the bundled
+font are listed in `THIRD-PARTY-NOTICES.md` (regenerate with
+`npm run gen:licenses`).

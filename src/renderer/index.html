@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>rsL Barcode Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="rsl.css" />
+  <link rel="stylesheet" href="batch-manager.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="page.editor">Barcode editor</a>
+
+  <!-- ================= App bar: brand → build, then context & tools ================= -->
+  <header class="appbar" role="banner">
+    <div id="brand-slot" class="brand-slot"></div>
+
+    <button type="button" id="customer-chip" class="customer-chip" aria-haspopup="dialog">
+      <span class="chip-avatar" id="chip-avatar" aria-hidden="true"></span>
+      <span class="chip-text"><bdi id="chip-name"></bdi><span class="chip-site" id="chip-site"></span></span>
+    </button>
+
+    <span class="appbar-spacer"></span>
+
+    <button type="button" id="btn-command" class="appbar-cmd" data-i18n-title="app.command">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="cmd-label" data-i18n="app.command">Search or run a command…</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+
+    <div class="lang-wrap">
+      <button type="button" id="btn-lang" class="appbar-icon" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="app.language">
+        <span id="lang-flag" class="flag" aria-hidden="true"></span><span id="lang-code" class="lang-code">EN</span>
+      </button>
+      <div id="lang-menu" class="lang-menu" hidden>
+        <input id="lang-search" type="search" autocomplete="off" data-i18n-aria="app.language" data-i18n-placeholder="app.language" />
+        <ul id="lang-list" role="listbox" data-i18n-aria="app.language"></ul>
+      </div>
+    </div>
+
+    <button type="button" id="btn-theme" class="appbar-icon" data-i18n-title="app.theme" data-i18n-aria="app.theme">
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+    </button>
+
+    <button type="button" id="btn-contact" class="appbar-icon" data-i18n-title="app.contact" data-i18n-aria="app.contact">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+
+    <figure class="company-logo">
+      <span class="company-tile"><img id="company-logo-img" alt="" /></span>
+      <figcaption data-i18n="app.companyLogo">Company Logo</figcaption>
+    </figure>
+  </header>
+
+  <div id="storage-banner" class="banner" role="status" hidden data-i18n="app.storageSession"></div>
+
+  <div class="shell">
+    <!-- ================= Navigation rail ================= -->
+    <nav id="nav-rail" class="nav-rail" data-i18n-aria="nav.editor">
+      <button type="button" class="nav-item active" id="nav-editor" aria-current="page">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><rect x="3" y="5" width="2" height="14"/><rect x="7" y="5" width="1" height="14"/><rect x="10" y="5" width="3" height="14"/><rect x="15" y="5" width="1" height="14"/><rect x="18" y="5" width="3" height="14"/></g></svg>
+        <span data-i18n="nav.editor">Barcode editor</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-batch">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></g></svg>
+        <span data-i18n="nav.batch">Batch generation</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-bem">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5h6l2 2h10v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="M12 12.5v5M9.8 15.3 12 17.5l2.2-2.2"/></g><g fill="currentColor"><rect x="5" y="3" width="1" height="3"/><rect x="7" y="3" width="2" height="3"/><rect x="10" y="3" width="1" height="3"/></g></svg>
+        <span data-i18n="bem.title">Batch Export Manager</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 5l1.6 1.2-2 3.5-1.9-.7a7.6 7.6 0 0 1-2 1.2L15.8 21h-4l-.3-2.3a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.5 1.6-1.2a7.7 7.7 0 0 1 0-2.4L5.6 10l2-3.5 1.9.7a7.6 7.6 0 0 1 2-1.2L11.8 3h4l.3 2.3a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.5-1.6 1.2a7.7 7.7 0 0 1 0 2.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span data-i18n="nav.settings">Settings</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-shortcuts">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><g fill="currentColor"><rect x="5.5" y="9" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="12.5" y="9" width="2" height="2"/><rect x="16" y="9" width="2" height="2"/><rect x="7" y="13" width="10" height="2"/></g></svg>
+        <span data-i18n="nav.shortcuts">Keyboard shortcuts</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-about">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+        <span data-i18n="nav.about">About</span>
+      </button>
+      <span class="nav-spacer"></span>
+      <button type="button" class="nav-item nav-collapse" id="nav-collapse" data-i18n-title="nav.collapse">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="nav.collapse">Collapse navigation</span>
+      </button>
+    </nav>
+
+    <div class="main-col">
+      <!-- ================= Page header ================= -->
+      <div class="page-head">
+        <div class="page-titles">
+          <h1 id="page-title" data-i18n="page.editor">Barcode editor</h1>
+          <p id="page-context" class="page-context"></p>
+        </div>
+        <div class="topbar-actions" role="group">
+          <button id="btn-new" class="btn" data-i18n="toolbar.new" data-i18n-title="toolbar.newTitle">New</button>
+          <button id="btn-open" class="btn" data-i18n="toolbar.open" data-i18n-title="toolbar.openTitle">Open</button>
+          <button id="btn-save" class="btn" data-i18n="toolbar.save" data-i18n-title="toolbar.saveTitle">Save</button>
+          <span id="project-status" class="project-status" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button id="btn-bem" class="btn" data-i18n="bem.button" data-i18n-title="bem.buttonTitle">Batch Export Manager…</button>
+          <button id="btn-export" class="btn primary" data-i18n="toolbar.export" data-i18n-title="toolbar.exportTitle">Export…</button>
+        </div>
+      </div>
+
+      <main class="layout" id="main-content">
+        <!-- ============ Left: symbology & data ============ -->
+        <aside class="panel left" data-i18n-aria="left.type">
+          <section class="group">
+            <h2 data-i18n="left.presets">Presets</h2>
+            <div id="presets" class="presets" role="listbox" data-i18n-aria="left.presets"></div>
+          </section>
+
+          <section class="group">
+            <h2><label for="symbology" data-i18n="left.type">Barcode type</label></h2>
+            <select id="symbology" aria-describedby="symbology-desc" dir="ltr"></select>
+            <p id="symbology-desc" class="hint" dir="ltr"></p>
+          </section>
+
+          <section class="group">
+            <h2><label for="data" data-i18n="left.data">Data to encode</label></h2>
+            <textarea id="data" rows="3" spellcheck="false" dir="ltr" aria-describedby="data-hint"></textarea>
+            <p id="data-hint" class="hint" dir="ltr"></p>
+            <div id="addon-row" class="addon-row" hidden>
+              <label for="addon" data-i18n="left.addon">Add-on (EAN-2 / EAN-5)</label>
+              <input id="addon" type="text" inputmode="numeric" maxlength="5" dir="ltr" autocomplete="off" aria-describedby="addon-hint" />
+              <p id="addon-hint" class="hint" data-i18n="left.addonHint"></p>
+            </div>
+            <div id="prefix-badge" class="prefix-badge" aria-live="polite" hidden></div>
+            <div id="gs1-elements" class="gs1-elements" aria-live="polite" dir="ltr"></div>
+            <div id="check-note" class="check-note" aria-live="polite" dir="ltr"></div>
+          </section>
+
+          <section class="group" id="batch-group">
+            <h2 data-i18n="left.batch">Batch generation</h2>
+            <p class="hint" id="batch-hint"></p>
+            <textarea id="batch-lines" rows="5" spellcheck="false" dir="ltr"></textarea>
+            <div class="batch-row">
+              <span id="batch-count" class="hint" aria-live="polite"></span>
+              <button id="btn-batch" class="btn" data-i18n="left.batchButton" data-i18n-title="left.batchButtonTitle">Generate batch…</button>
+            </div>
+          </section>
+
+          <section class="group">
+            <h2 data-i18n="left.validation">Validation</h2>
+            <div id="messages" class="messages" aria-live="polite" aria-atomic="false" dir="ltr"></div>
+          </section>
+        </aside>
+
+        <!-- ============ Center: preview ============ -->
+        <section class="panel center" data-i18n-aria="center.preview">
+          <div class="preview-head">
+            <h2 data-i18n="center.preview">Live preview</h2>
+            <div class="preview-tools">
+              <button id="zoom-out" class="btn small" data-i18n-title="center.zoomOut" aria-label="−">−</button>
+              <span id="zoom-label" class="zoom-label" dir="ltr">100%</span>
+              <button id="zoom-in" class="btn small" data-i18n-title="center.zoomIn" aria-label="+">+</button>
+              <button id="zoom-fit" class="btn small" data-i18n="center.fit" data-i18n-title="center.fitTitle">Fit</button>
+            </div>
+          </div>
+          <div id="preview-wrap" class="preview-wrap" tabindex="0" data-i18n-aria="center.previewAria" dir="ltr">
+            <canvas id="preview" role="img"></canvas>
+            <div id="preview-empty" class="preview-empty">
+              <div id="empty-mark" class="empty-mark" aria-hidden="true"></div>
+              <p id="preview-empty-text"></p>
+            </div>
+          </div>
+          <div id="preview-meta" class="preview-meta"></div>
+        </section>
+
+        <!-- ============ Right: properties ============ -->
+        <aside class="panel right" data-i18n-aria="right.properties">
+          <section class="group">
+            <h2 data-i18n="right.properties">Properties</h2>
+            <div class="prop-actions">
+              <button id="btn-restore-defaults" class="btn small" data-i18n="right.restore" data-i18n-title="right.restoreTitle">Restore default sizes</button>
+            </div>
+            <p id="standard-size" class="hint standard-size" dir="ltr"></p>
+            <div id="properties" class="properties"></div>
+          </section>
+          <section class="group">
+            <h2 data-i18n="right.scan">Scannability</h2>
+            <div id="scan-warnings" class="messages" dir="ltr"></div>
+          </section>
+          <section class="group">
+            <h2 data-i18n="right.recents">Recent projects</h2>
+            <ul id="recents" class="recents" dir="ltr"></ul>
+          </section>
+        </aside>
+      </main>
+
+      <!-- ================= Status / footer line (page end) ================= -->
+      <footer class="statusbar" role="contentinfo">
+        <span id="status-save" class="status-item"></span>
+        <span class="status-item status-offline"><span class="dot" aria-hidden="true"></span><span data-i18n="app.offline">Offline — no network access</span></span>
+        <span class="spacer"></span>
+        <span id="status-powered" class="status-item mono" dir="ltr"></span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+  <!-- ============ Batch dialog ============ -->
+  <dialog id="batch-dialog" class="export-dialog batch-dialog" aria-labelledby="batch-title">
+    <form method="dialog" id="batch-form">
+      <h2 id="batch-title" data-i18n="batch.title">Batch generation</h2>
+      <p id="batch-summary" class="hint" aria-live="polite"></p>
+      <div id="batch-preview" class="batch-preview" dir="ltr"></div>
+      <div class="export-grid" style="margin-top: 12px;">
+        <div class="export-col">
+          <h3 data-i18n="batch.output">Output</h3>
+          <div id="batch-mode-list" class="format-list" role="radiogroup" data-i18n-aria="batch.output"></div>
+        </div>
+        <div class="export-col">
+          <h3 data-i18n="export.options">Options</h3>
+          <div id="batch-options" class="format-options"></div>
+          <h3 data-i18n="export.destination">Destination</h3>
+          <div class="dest-row">
+            <input id="batch-base-name" type="text" dir="ltr" data-i18n-aria="batch.baseName" />
+            <button type="button" id="btn-batch-browse" class="btn" data-i18n="batch.chooseFolder">Choose folder…</button>
+          </div>
+          <p id="batch-dest" class="hint" dir="ltr"></p>
+        </div>
+      </div>
+      <div id="batch-result" class="export-result" aria-live="polite" dir="ltr"></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-batch-report" class="btn" disabled data-i18n="export.report">Verification report</button>
+        <button type="button" id="btn-batch-bem" class="btn" data-i18n="bem.fromBatch">Multiple formats… (Batch Export Manager)</button>
+        <span class="spacer"></span>
+        <button type="button" id="btn-batch-close" class="btn" data-i18n="export.close">Close</button>
+        <button type="button" id="btn-batch-run" class="btn primary" data-i18n="batch.run">Export batch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Export dialog ============ -->
+  <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-title">
+    <form method="dialog" id="export-form">
+      <h2 id="export-title" data-i18n="export.title">Export barcode</h2>
+      <div class="export-grid">
+        <div class="export-col">
+          <h3 data-i18n="export.format">Format</h3>
+          <div id="format-list" class="format-list" role="radiogroup" data-i18n-aria="export.format"></div>
+        </div>
+        <div class="export-col">
+          <h3 data-i18n="export.options">Options</h3>
+          <div id="format-options" class="format-options"></div>
+          <h3 data-i18n="export.destination">Destination</h3>
+          <div class="dest-row">
+            <input id="export-filename" type="text" dir="ltr" data-i18n-aria="export.fileName" />
+            <button type="button" id="btn-browse" class="btn" data-i18n="export.choose">Choose…</button>
+          </div>
+          <p id="export-dest" class="hint" dir="ltr"></p>
+        </div>
+      </div>
+      <div id="export-summary" class="export-summary" aria-live="polite"></div>
+      <div id="export-result" class="export-result" aria-live="polite" dir="ltr"></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-report" class="btn" disabled data-i18n="export.report" data-i18n-title="export.reportTitle">Verification report</button>
+        <span class="spacer"></span>
+        <button type="button" id="btn-export-cancel" class="btn" data-i18n="export.close">Close</button>
+        <button type="button" id="btn-export-run" class="btn primary" data-i18n="export.run">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ v1.3 Batch Export Manager (built by batch-manager.ts) ============ -->
+  <dialog id="bem-dialog" class="rsl-dialog bem-dialog" aria-labelledby="bem-title"></dialog>
+
+  <!-- ============ rsL shell dialogs (built by shell.ts) ============ -->
+  <dialog id="about-dialog" class="rsl-dialog about-dialog" aria-labelledby="about-title"></dialog>
+  <dialog id="settings-dialog" class="rsl-dialog settings-dialog" aria-labelledby="settings-title"></dialog>
+  <dialog id="wizard-dialog" class="rsl-dialog wizard-dialog" aria-labelledby="wizard-title"></dialog>
+  <dialog id="palette-dialog" class="palette-dialog" data-i18n-aria="app.command"></dialog>
+  <dialog id="shortcuts-dialog" class="rsl-dialog shortcuts-dialog" aria-labelledby="shortcuts-title"></dialog>
+  <div id="splash" class="splash" hidden></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
