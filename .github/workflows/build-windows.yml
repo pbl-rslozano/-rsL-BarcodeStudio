@@ -1,0 +1,48 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build application
+        run: npm run build
+
+      - name: Generate icon and license notices
+        run: |
+          npx tsc -p tsconfig.main.json
+          node dist/scripts/gen-icon.js
+          node dist/scripts/gen-licenses.js
+
+      - name: Run tests
+        run: node --test "dist/tests/*.test.js"
+
+      - name: Build Windows installer (NSIS) + portable
+        run: npx electron-builder --win nsis --x64
+        env:
+          # No code-signing certificate in this project; the installer is
+          # unsigned (Windows SmartScreen shows a one-time warning).
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BarcodeStudio-Windows
+          path: |
+            release/*.exe
+            release/latest.yml

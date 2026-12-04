@@ -1,0 +1,81 @@
+/* =====================================================================
+   v1.3 Batch Export Manager — uses the shell tokens (light / dark, RTL-safe
+   logical properties).
+   ===================================================================== */
+.bem-dialog { width: min(1180px, 96vw); max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+.bem-dialog[open] { display: flex; }
+.bem-head { flex-wrap: wrap; }
+.bem-head h2 { margin-inline-end: auto; }
+.bem-presets { display: flex; gap: 6px; align-items: center; }
+.bem-presets select { width: auto; min-width: 220px; }
+.bem-preset-menu { min-width: 170px !important; }
+.bem-body { flex: 1 1 auto; max-height: none; min-height: 0; overflow-y: auto; }
+.bem-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.bem-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bem-sec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px 12px; background: var(--surface); margin-block-end: 10px; }
+.bem-sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 0 0 8px; font-weight: 600; }
+.bem-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: 8px; }
+.bem-row select { width: auto; max-width: 100%; }
+.bem-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 6px; }
+.bem-chips .preset-chip { font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; }
+.preset-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.bem-msgs { display: flex; flex-direction: column; gap: 4px; margin-block-start: 6px; }
+.bem-msgs .msg, .bem-preview .msg { font-size: 12.5px; padding: 6px 8px; }
+.bem-preview { margin-block-start: 8px; }
+.bem-formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.bem-fmt { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--surface); }
+.bem-fmt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.bem-fmt small { color: var(--text); font-family: var(--font-mono); font-size: 11px; }
+.bem-gear { margin-inline-start: auto; border: 0; background: transparent; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 0 2px; border-radius: 4px; }
+.bem-gear:hover, .bem-gear:focus-visible { color: var(--accent); }
+.bem-check { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; cursor: pointer; }
+.bem-org { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-block-end: 6px; }
+.bem-label { display: block; font-size: 13px; margin: 8px 0 4px; }
+.bem-recent { flex: 1 1 200px; min-width: 0; }
+.bem-files { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.bem-files li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 8px; border-block-end: 1px solid var(--border); }
+.bem-files li:last-child { border-block-end: 0; }
+.bem-files li.exists em, .bem-files li em { color: var(--warn); font-style: normal; }
+.bem-files .mono { overflow-wrap: anywhere; }
+.bem-files-all, .bem-status { max-height: 300px; }
+.bem-status .ico { inline-size: 1.2em; text-align: center; font-weight: 700; }
+.bem-status .st-written .ico { color: var(--ok); }
+.bem-status .st-failed .ico, .bem-status .st-invalid .ico { color: var(--error); }
+.bem-status .st-skipped .ico, .bem-status .st-cancelled .ico { color: var(--text-dim); }
+.bem-status .err { color: var(--error); flex-basis: 100%; padding-inline-start: 1.6em; }
+.bem-status .btn.small { margin-inline-start: auto; }
+.chip { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-dim); background: var(--surface); }
+.chip.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.chip.bad { color: var(--error); background: var(--error-bg); border-color: transparent; }
+.bem-foot { flex-wrap: wrap; row-gap: 8px; }
+.bem-summary { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.bem-summary .bad { color: var(--error); }
+.bem-summary .warn { color: var(--warn); }
+.bem-progress-wrap { flex: 1 1 220px; min-width: 180px; }
+.bem-progress { block-size: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.bem-progress > span { display: block; block-size: 100%; inline-size: 0; background: var(--accent); transition: inline-size var(--t-micro) linear; }
+.bem-confirm { margin-block: 10px; }
+.bem-confirm p { margin: 0 0 6px; }
+.bem-decisions li select { margin-inline-start: auto; width: auto; }
+.bem-table-wrap { max-height: 46vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin-block: 10px; }
+.bem-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.bem-table th { position: sticky; inset-block-start: 0; background: var(--surface-2); text-align: start; font-weight: 600; font-size: 12px; color: var(--text-dim); padding: 6px; border-block-end: 1px solid var(--border); z-index: 1; }
+.bem-table td { padding: 3px 4px; border-block-end: 1px solid var(--border); vertical-align: middle; }
+.bem-table td input[type="text"] { padding: 4px 6px; }
+.bem-table td select { padding: 4px; max-width: 170px; }
+.bem-table td.num { color: var(--text-dim); text-align: end; }
+.bem-table td.st { font-size: 12px; min-width: 140px; }
+.bem-table td.st.ok { color: var(--ok); }
+.bem-table td.st.bad { color: var(--error); }
+.bem-table input.narrow { inline-size: 64px; }
+.bem-fmtpick { display: flex; flex-wrap: wrap; gap: 4px; margin-block-end: 10px; }
+.bem-fmtcfg .prop, .bem-col .properties .prop { flex-wrap: wrap; margin-block-end: 6px; }
+.bem-fmtcfg .prop select, .bem-col .properties .prop select { width: 220px; }
+.bem-fmtcfg .prop .hint, .bem-col .properties .prop .hint { flex-basis: 100%; margin-block-start: 0; }
+.bem-prompt { position: absolute; inset-block-start: 70px; inset-inline-end: 24px; z-index: 5; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px; box-shadow: var(--shadow); min-width: 300px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 860px) {
+  .bem-grid { grid-template-columns: 1fr; }
+  .bem-org { grid-template-columns: 1fr; }
+  .bem-presets { flex-basis: 100%; order: 3; }
+  .bem-presets select { min-width: 0; flex: 1; }
+}

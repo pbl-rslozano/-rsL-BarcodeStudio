@@ -1,0 +1,47 @@
+{
+  "name": "barcode-studio",
+  "productName": "rsL Barcode Studio",
+  "version": "1.3.0",
+  "rslEdition": "free",
+  "description": "Offline Windows desktop barcode generator: create, preview, validate, verify and export standards-compliant barcodes.",
+  "main": "dist/main/main.js",
+  "author": "rsLozano",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "prebuild": "node scripts/bump-build.js",
+    "build": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-renderer.js",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test dist/tests/core.test.js dist/tests/exporters.test.js dist/tests/roundtrip.test.js dist/tests/v12.test.js dist/tests/v13.test.js",
+    "verify:samples": "node dist/tests/verify-samples.js",
+    "dist": "npm run build && electron-builder --win nsis",
+    "gen:icon": "node dist/scripts/gen-icon.js",
+    "gen:licenses": "node dist/scripts/gen-licenses.js"
+  },
+  "dependencies": {
+    "@zxing/library": "^0.21.3",
+    "bwip-js": "^4.0.0",
+    "jpeg-js": "^0.4.4",
+    "opentype.js": "^1.3.4",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.1.0",
+    "@fontsource/jetbrains-mono": "5.1.0",
+    "@fontsource/noto-naskh-arabic": "5.1.0",
+    "@fontsource/noto-nastaliq-urdu": "5.1.0",
+    "@fontsource/space-grotesk": "5.1.0",
+    "@types/node": "^22.0.0",
+    "@types/three": "0.169.0",
+    "axe-core": "4.10.2",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.23.0",
+    "three": "0.169.0",
+    "typescript": "^5.5.0"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.23.1": true
+  }
+}

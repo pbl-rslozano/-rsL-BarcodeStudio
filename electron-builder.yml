@@ -1,0 +1,40 @@
+appId: com.barcodestudio.app
+productName: Barcode Studio
+copyright: Released under the MIT license
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+
+# The HRI font used for raster text rendering (Liberation Sans, SIL OFL 1.1).
+extraResources:
+  - from: assets/fonts
+    to: fonts
+  - from: THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
+
+# Production dependencies are bundled automatically by electron-builder.
+asar: true
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  # Signing certificate is intentionally absent (offline, MIT-licensed build).
+  # Windows SmartScreen may warn on first run for unsigned installers; see docs.
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Barcode Studio
+  artifactName: BarcodeStudio-Setup-${version}.${ext}
