@@ -2,8 +2,12 @@
    v1.3 Batch Export Manager — uses the shell tokens (light / dark, RTL-safe
    logical properties).
    ===================================================================== */
-.bem-dialog { width: min(1180px, 96vw); max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+/* display:flex only while open. A plain `.bem-dialog { display: flex }` beats the
+   browser's `dialog:not([open]) { display: none }`, so close() left the manager
+   painted on screen (v1.3 bug: ✕ / Esc seemed to do nothing). */
+.bem-dialog { width: min(1180px, 96vw); max-height: 94vh; flex-direction: column; overflow: hidden; }
 .bem-dialog[open] { display: flex; }
+.bem-dialog:not([open]) { display: none !important; }
 .bem-head { flex-wrap: wrap; }
 .bem-head h2 { margin-inline-end: auto; }
 .bem-presets { display: flex; gap: 6px; align-items: center; }
