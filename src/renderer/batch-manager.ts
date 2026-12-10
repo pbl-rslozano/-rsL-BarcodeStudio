@@ -149,6 +149,8 @@ export async function openBatchManager(from: { symbology: SymbologyId; data: str
   const d = dlg();
   render();
   if (!d.open) d.showModal();
+  // Click on the dimmed area outside the manager closes it (not while an export runs).
+  d.onclick = (e) => { if (e.target === d && !S?.running) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } };
   d.onclose = () => { unsubscribe?.(); unsubscribe = null; if (S?.running) void bem()?.cancel(); };
   void checkFolder();
   void refreshPlan();

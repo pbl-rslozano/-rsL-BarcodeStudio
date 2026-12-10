@@ -6,9 +6,9 @@ export const APP_CODE = 'BarcodeStudio';
 export const APP_VERSION = "1.3.0";
 export const DISPLAY_VERSION = "v1.3-free 2026";
 export const SHORT_VERSION = "v1.3-free";
-export const BUILD_NUMBER = 34;
-export const BUILD_ID = "20261130";
-export const BUILT_AT = "2026-12-04T06:59:52.765Z";
+export const BUILD_NUMBER = 35;
+export const BUILD_ID = "20261210";
+export const BUILT_AT = "2026-12-10T08:42:12.165Z";
 export const APP_AUTHOR = "rsLozano";
 export const CONTACT_EMAIL = 'rslozano@gmail.com';
 
