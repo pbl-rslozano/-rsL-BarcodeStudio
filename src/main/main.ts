@@ -24,6 +24,7 @@ import { rawFnNode } from './bwip-raw';
 import { getRecents, addRecent, removeRecent } from './recent';
 import { APP_NAME, DISPLAY_VERSION, BUILD_ID, CONTACT_EMAIL } from '../shared/branding';
 import { registerBatchIpc } from './batch-ipc';
+import { parseGs1Ais, cleanEncoderError } from '../shared/gs1-ais';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -147,8 +148,23 @@ ipcMain.handle('save-project-dialog', async (_e, defaultName: string) => {
   return res.canceled || !res.filePath ? null : res.filePath;
 });
 
+const REPORT_PREFIX = 'barcode-studio-report-';
+/** Remove report files this app left in %TEMP% more than a day ago (the browser may still show newer ones). */
+function sweepReportTemps(maxAgeMs = 24 * 60 * 60 * 1000): void {
+  try {
+    const dir = app.getPath('temp');
+    const now = Date.now();
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.startsWith(REPORT_PREFIX) || !name.endsWith('.html')) continue;
+      const p = path.join(dir, name);
+      try { if (now - fs.statSync(p).mtimeMs > maxAgeMs) fs.unlinkSync(p); } catch { /* in use or gone */ }
+    }
+  } catch { /* temp folder unreadable: nothing to clean */ }
+}
+
 ipcMain.handle('open-report', async (_e, html: string) => {
-  const file = path.join(app.getPath('temp'), `barcode-studio-report-${Date.now()}.html`);
+  sweepReportTemps();
+  const file = path.join(app.getPath('temp'), `${REPORT_PREFIX}${Date.now()}.html`);
   await fsp.writeFile(file, html, 'utf8');
   await shell.openPath(file);
 });
@@ -220,8 +236,22 @@ ipcMain.handle('export-batch', async (_e, request: BatchExportRequest) => {
   }
 });
 
+const GS1_SYMBOLOGIES = new Set(['gs1-128', 'gs1datamatrix', 'databarexpanded']);
+
+/** Main re-checks GS1 data from the renderer: elements must parse and match the encoded data exactly. */
+function gs1RequestError(request: ExportRequest): string | undefined {
+  const els = request.gs1Elements;
+  if (!els || els.length === 0) return GS1_SYMBOLOGIES.has(request.symbology) ? 'GS1 data is missing its Application Identifiers.' : undefined;
+  const parsed = parseGs1Ais(els.map((e) => `(${e.ai})${e.value}`).join(''));
+  if (!parsed.ok) return parsed.errors.join(' ');
+  if (parsed.raw !== request.encodedData) return 'GS1 elements do not match the encoded data. Edit the data again and re-export.';
+  return undefined;
+}
+
 ipcMain.handle('export', async (_e, request: ExportRequest) => {
   try {
+    const gs1Err = gs1RequestError(request);
+    if (gs1Err) return { ok: false, error: gs1Err };
     const out = await runExport({
       symbology: request.symbology,
       encodedData: request.encodedData,
@@ -249,7 +279,7 @@ ipcMain.handle('export', async (_e, request: ExportRequest) => {
     out.result.path = dest;
     return { ok: true, result: out.result, verification: out.verification };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    return { ok: false, error: cleanEncoderError(err instanceof Error ? err.message : String(err)) };
   }
 });
 
@@ -306,6 +336,7 @@ if (!gotLock) {
     });
     buildMenu();
     createWindow();
+    sweepReportTemps();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

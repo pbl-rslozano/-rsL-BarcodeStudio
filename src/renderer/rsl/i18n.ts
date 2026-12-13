@@ -72,6 +72,13 @@ export function catalogStatus(code: string): { status: string; reviewer: string 
   return { status: c?._meta?.status ?? 'DRAFT', reviewer: c?._meta?.reviewer ?? null, missing };
 }
 
+/** Translation from the active catalog only (no English fallback); undefined when absent. */
+export function tMaybe(key: string, params?: Record<string, string | number>): string | undefined {
+  const v = CATALOGS[current.code]?.[key];
+  if (typeof v !== 'string' || !v) return undefined;
+  return params ? v.replace(/\{(\w+)\}/g, (m, p) => (p in params ? String(params[p]) : m)) : v;
+}
+
 /** Translate a key with {placeholders}; English fallback, never a raw key. */
 export function t(key: string, params?: Record<string, string | number>): string {
   const fromCur = CATALOGS[current.code]?.[key];

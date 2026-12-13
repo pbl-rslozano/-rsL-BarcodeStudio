@@ -261,5 +261,6 @@
   "batch.ignored": "余分な値 {n} 件を無視しました — 1バッチの上限は {max} 件です。",
   "export.addonStructural": "EAN-{len} アドオン \"{addon}\": 構造の検証のみ — ソフトウェアデコーダーはメインシンボルを読み取ります。",
   "prop.quietLeft": "クワイエットゾーン (左)",
-  "prop.quietRight": "クワイエットゾーン (右)"
+  "prop.quietRight": "クワイエットゾーン (右)",
+  "gs1.variable": "可変長"
 }

@@ -261,5 +261,6 @@
   "batch.ignored": "{n} fazla değer yok sayıldı — sınır parti başına {max}.",
   "export.addonStructural": "EAN-{len} eklentisi \"{addon}\": yalnızca yapısal doğrulama — yazılım çözücü ana sembolü okur.",
   "prop.quietLeft": "Sessiz bölge, sol",
-  "prop.quietRight": "Sessiz bölge, sağ"
+  "prop.quietRight": "Sessiz bölge, sağ",
+  "gs1.variable": "değişken uzunluk"
 }

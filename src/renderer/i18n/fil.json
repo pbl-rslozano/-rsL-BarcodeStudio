@@ -261,5 +261,6 @@
   "batch.ignored": "Hindi pinansin ang {n} sobrang value — ang limit ay {max} bawat batch.",
   "export.addonStructural": "EAN-{len} add-on \"{addon}\": structural verification lang — ang software decoder ay binabasa ang pangunahing simbolo.",
   "prop.quietLeft": "Quiet zone, kaliwa",
-  "prop.quietRight": "Quiet zone, kanan"
+  "prop.quietRight": "Quiet zone, kanan",
+  "gs1.variable": "pabagu-bagong haba"
 }

@@ -261,5 +261,6 @@
   "batch.ignored": "{n} überzählige Werte ignoriert — das Limit liegt bei {max} pro Stapel.",
   "export.addonStructural": "EAN-{len}-Zusatz \"{addon}\": nur strukturelle Prüfung — der Software-Decoder liest das Hauptsymbol.",
   "prop.quietLeft": "Ruhezone, links",
-  "prop.quietRight": "Ruhezone, rechts"
+  "prop.quietRight": "Ruhezone, rechts",
+  "gs1.variable": "variable Länge"
 }

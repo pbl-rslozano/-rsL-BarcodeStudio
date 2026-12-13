@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gs1Mod10CheckDigit, itf14CheckDigit, code39Mod43CheckChar, upceToUpca, upcaToUpce, upceSixToUpcaBody, isbn10CheckChar, issnCheckChar, code11CheckC, msiMod10CheckDigit, dpdCheckDigit } from '../shared/check-digits';
 import { validate } from '../shared/validators';
-import { parseGs1Ais, lookupAi, GS } from '../shared/gs1-ais';
+import { parseGs1Ais, lookupAi, GS, gs1FullYear, cleanEncoderError } from '../shared/gs1-ais';
+import { rawFnNode } from '../main/bwip-raw';
 import { defaultOptionsFor } from '../shared/symbologies';
 import { newProject, parseProject, serializeProject } from '../shared/project';
 
@@ -169,7 +170,9 @@ test('GS1: date validation', () => {
   const badMonth = parseGs1Ais('(01)09506000134352(17)261301');
   assert.equal(badMonth.ok, false);
   assert.match(badMonth.errors[0], /month must be 01/);
-  const badDay = parseGs1Ais('(01)09506000134352(17)261200');
+  // DD = 00 means "end of month" (GS1 General Specifications 7.12) and is valid.
+  assert.equal(parseGs1Ais('(01)09506000134352(17)261200').ok, true);
+  const badDay = parseGs1Ais('(01)09506000134352(17)261232');
   assert.equal(badDay.ok, false);
 });
 
@@ -193,6 +196,66 @@ test('GS1: raw mode parses fixed-length self-delimiting AIs', () => {
   assert.equal(r.ok, true);
   assert.equal(r.elements.length, 2);
   assert.equal(r.elements[1].value, 'ABC123');
+});
+
+test('GS1 v1.3.1: real calendar dates, leap years and day 00', () => {
+  assert.equal(parseGs1Ais('(17)270231').ok, false, '31 Feb');
+  assert.match(parseGs1Ais('(17)270231').errors[0], /not a real date/);
+  assert.equal(parseGs1Ais('(17)270229').ok, false, '29 Feb 2027');
+  assert.equal(parseGs1Ais('(17)280229').ok, true, '29 Feb 2028');
+  assert.equal(parseGs1Ais('(15)270430').ok, true);
+  assert.equal(parseGs1Ais('(15)270431').ok, false, '31 Apr');
+  for (const ai of ['11', '12', '13', '15', '16', '17']) assert.equal(parseGs1Ais(`(${ai})271200`).ok, true, `(${ai}) day 00`);
+  const now = new Date(2026, 11, 13);
+  assert.equal(gs1FullYear(27, now), 2027);
+  assert.equal(gs1FullYear(75, now), 2075);
+  assert.equal(gs1FullYear(77, now), 1977);
+});
+
+test('GS1 v1.3.1: check digits inside AIs 00/01/02/41x/8003/8017/8018', () => {
+  assert.equal(parseGs1Ais('(01)09520002000019').ok, true);
+  const bad = parseGs1Ais('(01)09520002000011');
+  assert.equal(bad.ok, false);
+  assert.match(bad.errors[0], /check digit should be 9, not 1/);
+  assert.equal(parseGs1Ais('(00)106141411234567897').ok, true);
+  assert.equal(parseGs1Ais('(00)106141411234567898').ok, false);
+  assert.equal(parseGs1Ais('(02)09520002000019(37)12').ok, true);
+  assert.equal(parseGs1Ais('(414)9520002000001').ok, false);
+  assert.equal(parseGs1Ais('(414)9520002000002').ok, true);
+  assert.equal(parseGs1Ais('(8003)0123456789012921').ok, false);
+  assert.equal(parseGs1Ais('(8003)0123456789012821').ok, true);
+});
+
+test('GS1 v1.3.1: CSET 82 and brackets in values', () => {
+  assert.equal(parseGs1Ais('(10)A-B/C.D_e!%').ok, true);
+  for (const v of ['LOT 42', 'LOT#42', 'LOT@1', 'A$B', 'A~B']) assert.equal(parseGs1Ais(`(10)${v}`).ok, false, v);
+  assert.match(parseGs1Ais('(10)LOT 42').errors[0], /contains space/);
+  assert.match(parseGs1Ais('(10)AB)').errors[0], /bracket/);
+  assert.match(parseGs1Ais('0109520002000019' + GS + '10A(B').errors[0], /bracket/);
+});
+
+test('GS1 v1.3.1: AI titles and 4-digit measure AIs', () => {
+  assert.equal(lookupAi('00')?.title, 'Serial Shipping Container Code (SSCC)');
+  assert.equal(lookupAi('400')?.title, "Customer's purchase order number");
+  assert.equal(lookupAi('3300')?.title, 'Logistic weight, kilograms');
+  assert.equal(lookupAi('3402')?.title, 'Logistic weight, pounds');
+  assert.equal(lookupAi('3312')?.title, 'Logistic length or first dimension, metres');
+  assert.equal(lookupAi('331'), undefined, 'a 3-digit prefix is not an AI');
+  assert.equal(lookupAi('3106'), undefined, 'decimal places 0-5 only');
+  assert.equal(parseGs1Ais('(3312)000150').ok, true);
+  assert.equal(parseGs1Ais('331200015010ABC').elements[0].ai, '3312');
+});
+
+test('GS1 v1.3.1: parser agrees with the bwip-js GS1 linter', () => {
+  const cases = ['(01)09520002000019', '(01)09520002000011', '(00)106141411234567897', '(00)123456789012345678', '(17)271200', '(17)270231',
+    '(10)LOT 42', '(10)LOT#42', '(10)A-B/C.D_e', '(414)9520002000001', '(8003)012345678905121', '(3312)000150', '(01)09520002000019(10)LOT42(17)271231'];
+  for (const c of cases) {
+    const ours = parseGs1Ais(c).ok;
+    let theirs = true;
+    try { rawFnNode('gs1-128', c, {}); } catch { theirs = false; }
+    assert.equal(ours, theirs, c);
+  }
+  assert.equal(cleanEncoderError('bwipp.GS1badChecksum#3251: AI 01: Bad checksum'), 'AI 01: Bad checksum');
 });
 
 /* ---------------- project files ---------------- */

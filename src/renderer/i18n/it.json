@@ -261,5 +261,6 @@
   "batch.ignored": "{n} valori in eccesso ignorati — il limite è {max} per lotto.",
   "export.addonStructural": "Add-on EAN-{len} \"{addon}\": solo verifica strutturale — il decodificatore software legge il simbolo principale.",
   "prop.quietLeft": "Zona di quiete, sinistra",
-  "prop.quietRight": "Zona di quiete, destra"
+  "prop.quietRight": "Zona di quiete, destra",
+  "gs1.variable": "lunghezza variabile"
 }

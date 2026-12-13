@@ -248,6 +248,9 @@
   "report.module": "Module width",
   "report.artwork": "Artwork size",
   "report.gs1": "GS1 element strings",
+  "report.gs1Ai": "AI",
+  "report.gs1Value": "Value",
+  "report.gs1Meaning": "Meaning",
   "report.decode": "Decode verification",
   "report.expected": "Expected",
   "report.decoded": "Decoded",
@@ -469,5 +472,6 @@
   "bem.ov.title": "Barcode (all formats)",
   "bem.ov.vectorNote": "Vector files keep exact geometry: uniform scaling only, never rasterised. Raster files snap modules to whole pixels at the chosen DPI.",
   "bem.ov.formats": "Vector formats",
-  "bem.notChecked": "not checked"
+  "bem.notChecked": "not checked",
+  "gs1.variable": "variable length"
 }

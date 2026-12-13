@@ -517,3 +517,16 @@ test('M5 / L11 / L12: CSV formula injection, reserved names, empty template, ope
   const rows = parseCsv('GTIN,Product\n9520002000019,"Demo\n9520002000026,Other\n');
   assert.ok(rowsToRecords(rows, 'ean13').warnings.some((w) => /quoted field/.test(w)));
 });
+
+test('v1.3.1: batch summary lists GS1 element strings; bad GS1 records are invalid before encoding', async () => {
+  const r = { ok: true, cancelled: false, files: [{ key: '0:svg', recordIndex: 0, format: 'svg' as BemFormat, status: 'written' as const, path: 'x' }], records: [], summaryPaths: [], destination: '/d', startedAt: '', finishedAt: '' };
+  const csv = summaryCsv(job('/d', { records: [{ data: '(01)09520002000019(10)LOT42', symbology: 'gs1-128', selected: true }] }), r);
+  const [head, row] = csv.trim().split('\r\n');
+  assert.ok(head.endsWith(',gs1_elements'));
+  assert.ok(row.endsWith(',(01)09520002000019(10)LOT42'), row);
+  const d = tmp('gs1bad');
+  const res = await runJob(job(d, { formats: ['svg'], records: [{ data: '(01)09520002000011', symbology: 'gs1-128', selected: true }] }), { rawFn: rawFnNode });
+  assert.equal(res.files[0].status, 'invalid');
+  assert.match(res.files[0].error ?? '', /check digit should be 9/);
+  assert.doesNotMatch(res.files[0].error ?? '', /bwipp\./);
+});

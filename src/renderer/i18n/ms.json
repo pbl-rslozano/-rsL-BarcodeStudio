@@ -261,5 +261,6 @@
   "batch.ignored": "{n} nilai berlebihan diabaikan — had ialah {max} setiap kelompok.",
   "export.addonStructural": "Add-on EAN-{len} \"{addon}\": pengesahan struktur sahaja — penyahkod perisian membaca simbol utama.",
   "prop.quietLeft": "Zon senyap, kiri",
-  "prop.quietRight": "Zon senyap, kanan"
+  "prop.quietRight": "Zon senyap, kanan",
+  "gs1.variable": "panjang berubah-ubah"
 }

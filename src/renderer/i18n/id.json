@@ -261,5 +261,6 @@
   "batch.ignored": "{n} nilai berlebih diabaikan — batasnya {max} per batch.",
   "export.addonStructural": "Add-on EAN-{len} \"{addon}\": hanya verifikasi struktural — decoder perangkat lunak membaca simbol utama.",
   "prop.quietLeft": "Zona hening, kiri",
-  "prop.quietRight": "Zona hening, kanan"
+  "prop.quietRight": "Zona hening, kanan",
+  "gs1.variable": "panjang variabel"
 }

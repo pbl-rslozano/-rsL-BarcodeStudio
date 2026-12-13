@@ -70,6 +70,30 @@ The department credit line is removed from the
 status bar, About and the report footer. The app still shows "by rsLozano"
 in its brand block.
 
+## GS1 fixes (build 20261213)
+
+- Dates in AIs 11–17 accept day 00 ("end of month"), as GS1 allows. Impossible
+  dates such as 31 February or 29 February in a non-leap year are rejected.
+- Check digits inside GS1 data are verified (AIs 00, 01, 02, 253, 255, 402,
+  410–417, 8003, 8017, 8018), with the correct digit named in the message.
+- Text fields such as lot (10) and serial (21) accept only the GS1 character
+  set 82; a space, #, $, @ and similar are named in the message.
+- Brackets inside a value get a clear message (they cannot be encoded).
+- Encoder errors no longer show raw "bwipp.GS1…" codes.
+- AI names corrected: (00) is the SSCC, (400) the customer's purchase order
+  number, (401) the GINC, and the 33nn–36nn measure AIs now carry their GS1
+  titles (for example 330n = logistic weight, kg). 4-digit measure AIs that
+  were not in the table, such as (3312), are now accepted.
+- Verification report: the GS1 table has an AI / Value / Meaning header, and
+  the Arabic report shows the AI names in Arabic.
+- Batch verification report lists each code's GS1 elements; the Batch Export
+  Manager summary has a new last CSV column `gs1_elements` and a
+  `gs1Elements` list per record in the JSON.
+- Report files older than a day are removed from the temp folder.
+- The main process re-checks GS1 data from the editor before writing a file.
+- 6 new tests (136 in total), including one that runs every GS1 test case
+  through the bwip-js linter and expects the same verdict.
+
 ## Going back to v1.3
 
 Close the app. In `rsL Barcode Studio\resources`, replace `app.asar` with the

@@ -21,6 +21,7 @@ import path from 'node:path';
 import type { BarcodeOptions, ExportSettings } from '../types';
 import { defaultOptionsFor, SYMBOLOGIES } from '../symbologies';
 import { validate } from '../validators';
+import { parseGs1Ais, cleanEncoderError } from '../gs1-ais';
 import { computeGeometry, type RawFn } from '../geometry';
 import { runExportWithGeometry } from '../export/exporter';
 import { checkExportedFile } from './integrity';
@@ -303,7 +304,7 @@ export async function runJob(job: BatchJob, hooks: RunHooks): Promise<JobResult>
         else {
           try {
             g = computeGeometry({ symbology: rec.symbology, encodedData: v.encodedData, options: { ...opts, addon: v.addon ?? '' }, gs1Elements: v.gs1Elements, hrtPrefix: hrtPrefix(rec), rawFn: hooks.rawFn });
-          } catch (e) { g = e instanceof Error ? e : new Error(String(e)); }
+          } catch (e) { g = new Error(cleanEncoderError(e instanceof Error ? e.message : String(e))); }
         }
         geomCache.set(pf.recordIndex, g);
       }
@@ -435,12 +436,20 @@ export function integrityLabel(f: FileResult): string {
   return f.integrity.decodeAvailable ? 'pass (decoded)' : 'pass (structural only, no decoder)';
 }
 
+/** "(01)…(10)…" for GS1 records with valid element strings, else ''. */
+export function gs1ElementString(rec: { symbology: string; data: string }): string {
+  if (!GS1_RECORD_SYMBOLOGIES.has(rec.symbology)) return '';
+  const p = parseGs1Ais(rec.data);
+  return p.ok ? p.elements.map((e) => `(${e.ai})${e.value}`).join('') : '';
+}
+const GS1_RECORD_SYMBOLOGIES = new Set(['gs1-128', 'gs1datamatrix', 'databarexpanded']);
+
 export function summaryCsv(job: BatchJob, r: JobResult): string {
-  const head = ['record', 'data', 'symbology', 'product', 'sku', 'format', 'status', 'action', 'path', 'bytes', 'integrity', 'decoded', 'error'];
+  const head = ['record', 'data', 'symbology', 'product', 'sku', 'format', 'status', 'action', 'path', 'bytes', 'integrity', 'decoded', 'error', 'gs1_elements'];
   const rows = r.files.map((f) => {
     const rec = job.records[f.recordIndex];
     return [f.recordIndex + 1, rec.data, SYMBOLOGIES[rec.symbology]?.name ?? rec.symbology, rec.product ?? '', rec.sku ?? '', f.format.toUpperCase(), f.status, f.action ?? '', f.path ?? '', f.bytes ?? '',
-      integrityLabel(f), f.integrity?.decoded ?? '', f.error ?? ''];
+      integrityLabel(f), f.integrity?.decoded ?? '', f.error ?? '', gs1ElementString(rec)];
   });
   return [head, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
@@ -452,7 +461,12 @@ export function summaryJson(job: BatchJob, r: JobResult): unknown {
     startedAt: r.startedAt, finishedAt: r.finishedAt, destination: r.destination,
     totals: { records: r.records.length, formats: job.formats.length, files: r.files.length, written: count('written'), skipped: count('skipped'), failed: count('failed'), invalid: count('invalid'), cancelled: count('cancelled') },
     settings: { formats: job.formats, template: job.template, organize: job.organize, conflictPolicy: job.conflictPolicy, verifyFiles: job.verifyFiles, formatConfig: job.formatConfig },
-    records: r.records.map((x) => ({ ...x, symbology: job.records[x.recordIndex].symbology, product: job.records[x.recordIndex].product ?? null, sku: job.records[x.recordIndex].sku ?? null })),
+    records: r.records.map((x) => {
+      const rec = job.records[x.recordIndex];
+      const p = GS1_RECORD_SYMBOLOGIES.has(rec.symbology) ? parseGs1Ais(rec.data) : undefined;
+      return { ...x, symbology: rec.symbology, product: rec.product ?? null, sku: rec.sku ?? null,
+        ...(p?.ok ? { gs1Elements: p.elements.map((e) => ({ ai: e.ai, value: e.value, title: e.title })) } : {}) };
+    }),
     files: r.files.map((f) => ({ ...f, integritySummary: integrityLabel(f) || null })),
     note: 'Digital validation only (file read-back and software decoding). Physical print quality per ISO/IEC 15416 / 15415 requires a printed sample graded with a barcode verifier.',
   };

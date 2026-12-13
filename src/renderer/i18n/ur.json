@@ -261,5 +261,6 @@
   "batch.ignored": "{n} اضافی قدریں نظر انداز کی گئیں — فی بیچ حد {max} ہے۔",
   "export.addonStructural": "EAN-{len} ایڈ آن \"{addon}\": صرف ساختی تصدیق — سافٹ ویئر ڈیکوڈر مرکزی علامت پڑھتا ہے۔",
   "prop.quietLeft": "کوائٹ زون، بائیں",
-  "prop.quietRight": "کوائٹ زون، دائیں"
+  "prop.quietRight": "کوائٹ زون، دائیں",
+  "gs1.variable": "متغیر لمبائی"
 }

@@ -261,5 +261,6 @@
   "batch.ignored": "{n} valeurs en trop ignorées — la limite est de {max} par lot.",
   "export.addonStructural": "Complément EAN-{len} \"{addon}\" : vérification structurelle uniquement — le décodeur logiciel lit le symbole principal.",
   "prop.quietLeft": "Zone de silence, gauche",
-  "prop.quietRight": "Zone de silence, droite"
+  "prop.quietRight": "Zone de silence, droite",
+  "gs1.variable": "longueur variable"
 }

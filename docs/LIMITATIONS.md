@@ -53,6 +53,13 @@ pre-press sanity check, not a compliance certificate.
   error rather than silently encoded.
 - GS1 Digital Link URIs (on QR/GS1 DataMatrix) are not parsed; encode them as
   ordinary QR content.
+- GS1 checks match the bwip-js GS1 linter for the supported AIs: exact or
+  maximum length, digits-only fields, mod-10 check digits in AIs 00, 01, 02,
+  253, 255, 402, 410–417, 8003, 8017 and 8018, real calendar dates (leap years;
+  day 00 = end of month) and the GS1 character set 82 for text fields.
+- A value cannot contain "(" or ")" even though character set 82 allows them:
+  brackets mark AIs in the input, and the bundled encoder (bwip-js) cannot
+  take them inside a value. The app says so instead of encoding the wrong AI.
 
 ## Symbology options
 

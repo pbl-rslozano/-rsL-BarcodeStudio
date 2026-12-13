@@ -17,7 +17,8 @@ import { scanWarnings, GS1_X_TARGET } from '../shared/warnings';
 import { newProject, parseProject, serializeProject, PROJECT_EXTENSION } from '../shared/project';
 import { exportSvg } from '../shared/export/svg';
 import { creatorString } from '../shared/branding';
-import { t, onLangChange, isolate, lang, withLang, fmtNumber } from './rsl/i18n';
+import { t, tMaybe, onLangChange, isolate, lang, withLang, fmtNumber } from './rsl/i18n';
+import { cleanEncoderError } from '../shared/gs1-ais';
 import { initShell, reportChrome, renderContext, openSettings, openAbout, openShortcuts, openPalette, announce, type ShellApi } from './rsl/shell';
 import { FEATURE_CUSTOMER_DETAILS } from '../shared/edition';
 import { getIdentity, onIdentityChange, exportFileName, setCustomer, exportIdentityJson, importIdentityJson, getStorageKind, setPrefs } from './rsl/identity';
@@ -139,7 +140,7 @@ function recompute(): void {
       validation.ok = false;
       validation.errors.push({
         code: 'ENCODE_FAIL',
-        message: t('msg.encodeFail', { error: err instanceof Error ? err.message : String(err) }),
+        message: t('msg.encodeFail', { error: cleanEncoderError(err instanceof Error ? err.message : String(err)) }),
       });
     }
   }
@@ -181,6 +182,21 @@ function renderMessages(): void {
   renderGs1Elements(v);
 }
 
+/** GS1 AI title in the active language (catalog key gs1ai.<ai> or gs1ai.<prefix>n), else the English table title. */
+function gs1Title(el: { ai: string; title: string }): string {
+  const direct = tMaybe(`gs1ai.${el.ai}`);
+  if (direct) return direct;
+  const m = /^(3[1-6]\d|39[02])(\d)$/.exec(el.ai);
+  return (m && tMaybe(`gs1ai.${m[1]}n`, { d: m[2] })) || el.title;
+}
+
+/** GS1 element table for the printable reports (header row + one row per AI). */
+function gs1ReportTable(els: ValidationResult['gs1Elements']): string {
+  if (!els || els.length === 0) return '';
+  const rows = els.map((e) => `<tr><td dir="ltr"><code>(${escH(e.ai)})</code></td><td dir="ltr"><code>${escH(e.value)}</code></td><td>${escH(gs1Title(e))}</td></tr>`).join('');
+  return `<table class="gs1"><tr><th>${escH(t('report.gs1Ai'))}</th><th>${escH(t('report.gs1Value'))}</th><th>${escH(t('report.gs1Meaning'))}</th></tr>${rows}</table>`;
+}
+
 function renderGs1Elements(v: ValidationResult): void {
   const box = $('gs1-elements');
   box.textContent = '';
@@ -191,7 +207,7 @@ function renderGs1Elements(v: ValidationResult): void {
     const b = document.createElement('b');
     b.textContent = `(${el.ai})`;
     d.appendChild(b);
-    d.appendChild(document.createTextNode(` ${el.value} — ${el.title}${el.fixedLength ? '' : ' (variable length)'}`));
+    d.appendChild(document.createTextNode(` ${el.value} — ${gs1Title(el)}${el.fixedLength ? '' : ` (${t('gs1.variable')})`}`));
     box.appendChild(d);
   }
 }
@@ -1017,6 +1033,7 @@ const REPORT_CSS = `
   .note { background: #fef3c7; border: 1px solid #fde68a; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 18px; }
   .ok { color: #166534; font-weight: 600; } .bad { color: #b91c1c; font-weight: 600; }
   .meta { color: #5B6B82; font-size: 12px; } code { font-family: Consolas, monospace; }
+  table.gs1 td, table.gs1 th { font-size: 12px; padding: 4px 8px; }
   @media print { .svgbox { break-inside: avoid; } tr { break-inside: avoid; } }`;
 
 function reportDocId(kind: 'VR' | 'BVR'): string {
@@ -1037,8 +1054,7 @@ function buildReportHtml(): string {
   return withLang(rl, () => {
     const docId = reportDocId('VR');
     const ch = reportChrome(docId, t('report.title'));
-    const gs1Rows = v.gs1Elements?.map((e) =>
-      `<tr><td dir="ltr">(${escH(e.ai)})</td><td dir="ltr">${escH(e.value)}</td><td dir="ltr">${escH(e.title)}</td></tr>`).join('') ?? '';
+    const gs1Table = gs1ReportTable(v.gs1Elements);
     return `<!DOCTYPE html>
 <html lang="${rl}" dir="${rl === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escH(exportFileName(docId))}</title>
 <style>${REPORT_CSS}${ch.css}</style></head><body>
@@ -1059,7 +1075,7 @@ ${v.prefixInfo ? `<tr><th>${escH(t('left.prefix'))}</th><td dir="ltr">${escH(v.p
 <tr><th>${escH(t('report.artwork'))}</th><td dir="ltr">${size.widthMm.toFixed(2)} × ${size.heightMm.toFixed(2)} mm (${Math.round(g.quietLeft)}/${Math.round(g.quietRight)} modules)</td></tr>
 </table>
 
-${gs1Rows ? `<h2>${escH(t('report.gs1'))}</h2><table>${gs1Rows}</table>` : ''}
+${gs1Table ? `<h2>${escH(t('report.gs1'))}</h2>${gs1Table}` : ''}
 
 <h2>${escH(t('report.decode'))}</h2>
 ${ver
@@ -1129,7 +1145,7 @@ function prepareBatch(): BatchEntry[] {
         });
       } catch (err) {
         validation.ok = false;
-        validation.errors.push({ code: 'ENCODE_FAIL', message: t('msg.encodeFail', { error: err instanceof Error ? err.message : String(err) }) });
+        validation.errors.push({ code: 'ENCODE_FAIL', message: t('msg.encodeFail', { error: cleanEncoderError(err instanceof Error ? err.message : String(err)) }) });
       }
     }
     return { line, validation, geometry };
@@ -1360,7 +1376,7 @@ function buildBatchReportHtml(): string {
       const entry = okEntries[r.index];
       const svg = entry?.geometry ? exportSvg(entry.geometry, { format: 'svg', fileName: 'report', directory: '', transparentBackground: false } as ExportSettings).data : '';
       const ver = r.verification;
-      return `<tr><td style="width:280px" dir="ltr">${svg}</td><td dir="ltr"><code>${escH(entry?.line ?? '')}</code><br><small>${escH(entry?.validation.encodedData ?? '')}</small></td>
+      return `<tr><td style="width:280px" dir="ltr">${svg}</td><td dir="ltr"><code>${escH(entry?.line ?? '')}</code><br><small>${escH(entry?.validation.encodedData ?? '')}</small>${gs1ReportTable(entry?.validation.gs1Elements)}</td>
       <td dir="ltr">${r.ok ? `<span class="ok">${escH(t('report.savedOk'))}</span>` : `<span class="bad">${escH(t('report.error'))}: ${escH(r.error ?? '')}</span>`}<br>
       ${ver ? (ver.ok ? `<span class="ok">${escH(ver.message)}</span>` : `<span class="bad">${escH(ver.message)}</span>`) : ''}</td></tr>`;
     }).join('');

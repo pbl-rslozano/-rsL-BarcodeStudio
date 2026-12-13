@@ -261,5 +261,6 @@
   "batch.ignored": "초과 값 {n}개를 무시했습니다 — 배치당 한도는 {max}개입니다.",
   "export.addonStructural": "EAN-{len} 애드온 \"{addon}\": 구조 검증만 수행 — 소프트웨어 디코더는 메인 심볼을 읽습니다.",
   "prop.quietLeft": "콰이어트 존 (좌)",
-  "prop.quietRight": "콰이어트 존 (우)"
+  "prop.quietRight": "콰이어트 존 (우)",
+  "gs1.variable": "가변 길이"
 }

@@ -261,5 +261,6 @@
   "batch.ignored": "已忽略 {n} 个多余的值 — 每批上限为 {max}。",
   "export.addonStructural": "EAN-{len} 附加码 \"{addon}\":仅做结构验证 — 软件解码器读取的是主条码。",
   "prop.quietLeft": "静区 (左)",
-  "prop.quietRight": "静区 (右)"
+  "prop.quietRight": "静区 (右)",
+  "gs1.variable": "可变长度"
 }
