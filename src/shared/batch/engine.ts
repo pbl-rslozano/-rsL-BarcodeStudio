@@ -29,6 +29,7 @@ import { renderName, nextCopyName, nextRevision, unknownPlaceholders, MAX_PATH }
 import { BEM_EXT, BEM_FORMATS, folderSegments, normaliseFormatConfig } from './defaults';
 import { writeZip } from './zip';
 import { MAX_RECORDS } from './records';
+import { approvalProblem, compareApproved } from '../approval';
 import { checkFolder } from './settings-store';
 import type { BatchJob, BatchRecord, ConflictAction, FileResult, JobProgress, JobResult, PlanResult, PlannedFile, SymbolOverrides, BemFormat } from './types';
 
@@ -107,7 +108,8 @@ export function planJob(job: BatchJob, exists: (p: string) => boolean = fs.exist
 
   sel.forEach(({ rec, index }, k) => {
     const v0 = validate(rec.symbology, rec.data, optionsFor(rec, job.overrides ?? {}));
-    const v = rec.importError ? { ...v0, ok: false, errors: [{ message: rec.importError } as typeof v0.errors[number], ...v0.errors] } : v0;
+    const problem = rec.importError ?? (v0.ok ? approvalProblem(rec, v0.encodedData) : null);
+    const v = problem ? { ...v0, ok: false, errors: [{ message: problem } as typeof v0.errors[number], ...v0.errors] } : v0;
     if (!v.ok) recordIssues.push({ recordIndex: index, errors: v.errors.map((e) => e.message), warnings: v.warnings.map((w) => w.message) });
     else {
       validRecords++;
@@ -299,7 +301,8 @@ export async function runJob(job: BatchJob, hooks: RunHooks): Promise<JobResult>
       if (!g) {
         const opts = optionsFor(rec, job.overrides ?? {});
         const v = validate(rec.symbology, rec.data, opts);
-        if (rec.importError) g = new Error(rec.importError);
+        const problem = rec.importError ?? (v.ok ? approvalProblem(rec, v.encodedData) : null);
+        if (problem) g = new Error(problem);
         else if (!v.ok) g = new Error(v.errors.map((e) => e.message).join(' '));
         else {
           try {
@@ -444,12 +447,28 @@ export function gs1ElementString(rec: { symbology: string; data: string }): stri
 }
 const GS1_RECORD_SYMBOLOGIES = new Set(['gs1-128', 'gs1datamatrix', 'databarexpanded']);
 
+/**
+ * Approved-number result for one file. A match is claimed only for a file that
+ * was written in this run; a skipped or failed file was not verified.
+ */
+export function approvalLabel(job: BatchJob, f: FileResult): string {
+  const rec = job.records[f.recordIndex];
+  if (!rec.approved?.trim()) return 'not checked';
+  const v = validate(rec.symbology, rec.data, optionsFor(rec, job.overrides ?? {}));
+  if (rec.importError || !v.ok) return 'cannot compare';
+  const r = compareApproved(rec.symbology, v.encodedData, 'no-decode', rec.approved);
+  if (r.status === 'mismatch') return 'mismatch';
+  if (r.status === 'not-checked') return 'not compared (type not supported)';
+  if (r.status === 'cannot-compare' || f.status !== 'written') return 'cannot compare';
+  return f.integrity?.ok && f.integrity.decodeAvailable ? 'match (decoded)' : 'match (not decoded)';
+}
+
 export function summaryCsv(job: BatchJob, r: JobResult): string {
-  const head = ['record', 'data', 'symbology', 'product', 'sku', 'format', 'status', 'action', 'path', 'bytes', 'integrity', 'decoded', 'error', 'gs1_elements'];
+  const head = ['record', 'data', 'symbology', 'product', 'sku', 'format', 'status', 'action', 'path', 'bytes', 'integrity', 'decoded', 'error', 'gs1_elements', 'variant', 'approved_number', 'approval_source', 'approval_check'];
   const rows = r.files.map((f) => {
     const rec = job.records[f.recordIndex];
     return [f.recordIndex + 1, rec.data, SYMBOLOGIES[rec.symbology]?.name ?? rec.symbology, rec.product ?? '', rec.sku ?? '', f.format.toUpperCase(), f.status, f.action ?? '', f.path ?? '', f.bytes ?? '',
-      integrityLabel(f), f.integrity?.decoded ?? '', f.error ?? '', gs1ElementString(rec)];
+      integrityLabel(f), f.integrity?.decoded ?? '', f.error ?? '', gs1ElementString(rec), rec.variant ?? '', rec.approved ?? '', rec.approvalSource ?? '', approvalLabel(job, f)];
   });
   return [head, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
@@ -465,9 +484,10 @@ export function summaryJson(job: BatchJob, r: JobResult): unknown {
       const rec = job.records[x.recordIndex];
       const p = GS1_RECORD_SYMBOLOGIES.has(rec.symbology) ? parseGs1Ais(rec.data) : undefined;
       return { ...x, symbology: rec.symbology, product: rec.product ?? null, sku: rec.sku ?? null,
+        variant: rec.variant ?? null, approved: rec.approved ?? null, approvalSource: rec.approvalSource ?? null,
         ...(p?.ok ? { gs1Elements: p.elements.map((e) => ({ ai: e.ai, value: e.value, title: e.title })) } : {}) };
     }),
-    files: r.files.map((f) => ({ ...f, integritySummary: integrityLabel(f) || null })),
+    files: r.files.map((f) => ({ ...f, integritySummary: integrityLabel(f) || null, approvalCheck: approvalLabel(job, f) })),
     note: 'Digital validation only (file read-back and software decoding). Physical print quality per ISO/IEC 15416 / 15415 requires a printed sample graded with a barcode verifier.',
   };
 }

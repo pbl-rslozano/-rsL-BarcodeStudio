@@ -169,6 +169,9 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 .export-summary td { padding: 1px 8px 1px 0; vertical-align: top; }
 .export-summary td:first-child { color: var(--text-dim); white-space: nowrap; }
 .export-result { margin-top: 10px; }
+.appr-row textarea { resize: vertical; min-height: 34px; }
+.appr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .appr-row { grid-template-columns: 1fr; } }
 .dialog-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 
 .toast {

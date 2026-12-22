@@ -72,6 +72,8 @@
 .bem-table td.st.ok { color: var(--ok); }
 .bem-table td.st.bad { color: var(--error); }
 .bem-table input.narrow { inline-size: 64px; }
+/* Wide enough to compare 14 digits by eye. */
+.bem-table input.num14 { min-inline-size: 132px; }
 .bem-fmtpick { display: flex; flex-wrap: wrap; gap: 4px; margin-block-end: 10px; }
 .bem-fmtcfg .prop, .bem-col .properties .prop { flex-wrap: wrap; margin-block-end: 6px; }
 .bem-fmtcfg .prop select, .bem-col .properties .prop select { width: 220px; }

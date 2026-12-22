@@ -98,3 +98,18 @@ in its brand block.
 
 Close the app. In `rsL Barcode Studio\resources`, replace `app.asar` with the
 one inside `app.asar.v1.3-backup.zip`.
+
+## Approved-number check (build 20261222)
+
+- **Verification report:** a new "Approved record check" section shows the product or
+  variant, the approved number, its source and the result: Match, Does not match, Not
+  checked or Cannot compare. A blank sign-off follows, with a line for the number scanned
+  from the final pack artwork. Type the values in the Export dialog; they are cleared
+  each time it opens. The simple batch report has a blank column and one sign-off.
+- **Batch Export Manager:** new columns Variant, Approved number and Record source. A row
+  whose number does not match, or whose approved number cannot be used, is blocked even
+  when validation is off. Rows without one are exported as "not checked".
+- **Import:** an approved-number column with an unknown heading now gives a warning;
+  before, any such column was ignored silently.
+- **Summary report:** four CSV columns were added at the end: variant, approved_number,
+  approval_source, approval_check. JSON has the same data.

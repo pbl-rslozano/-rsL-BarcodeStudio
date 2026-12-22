@@ -221,6 +221,22 @@ verification report — never presented as a successful decode.
   were removed from app.asar to bring it from 38 MB to 14.5 MB; the full test suite
   passes against the pruned set.
 
+## Approved-number check
+
+- It compares the numbers it is given. It cannot confirm that the approved number is
+  right, current or taken from an independent record; the reviewer must do that.
+- It does not read finished pack artwork. The single report checks an image of the
+  barcode drawn by the app; the Batch Export Manager checks the saved barcode file.
+  Scan the final pack and write that number in the report's sign-off.
+- In GS1 data only the GTIN (01) is compared, not batch, dates or serial numbers. EAN-2 /
+  EAN-5 add-on digits are not compared either.
+- Compared types: EAN-13, EAN-8, UPC-A, UPC-E, ISBN, ISSN, ITF-14, EAN-14, GS1 DataBar,
+  GS1-128, GS1 DataMatrix, and exact text in Code 128, QR Code, Data Matrix, PDF417 and
+  Aztec. Other types are exported and marked "not compared (type not supported)".
+- Reviewer, decision, date and signature are blank lines on the printed report. The app
+  does not store approvals, and the approved number is not saved in project files.
+- The Arabic wording of this section still needs review by an Arabic reader.
+
 ## v1.3-free build
 
 - **License**: the free build has no license system and no end date. The

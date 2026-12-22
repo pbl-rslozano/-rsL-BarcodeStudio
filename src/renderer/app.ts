@@ -19,6 +19,8 @@ import { exportSvg } from '../shared/export/svg';
 import { creatorString } from '../shared/branding';
 import { t, tMaybe, onLangChange, isolate, lang, withLang, fmtNumber } from './rsl/i18n';
 import { cleanEncoderError } from '../shared/gs1-ais';
+import { compareApproved } from '../shared/approval';
+import { approvalSectionHtml, escH, signOffHtml } from '../shared/approval-report';
 import { initShell, reportChrome, renderContext, openSettings, openAbout, openShortcuts, openPalette, announce, type ShellApi } from './rsl/shell';
 import { FEATURE_CUSTOMER_DETAILS } from '../shared/edition';
 import { getIdentity, onIdentityChange, exportFileName, setCustomer, exportIdentityJson, importIdentityJson, getStorageKind, setPrefs } from './rsl/identity';
@@ -70,6 +72,8 @@ interface AppState {
   exportPath: string | null;
   lastResult: ExportResult | null;
   lastVerification: VerificationSummary | null;
+  /** Barcode that lastResult / lastVerification belong to. */
+  exportedKey: string | null;
   lastDpi: number;
   lastJpegQuality: number;
   lastTransparent: boolean;
@@ -91,6 +95,7 @@ const state: AppState = {
   exportPath: null,
   lastResult: null,
   lastVerification: null,
+  exportedKey: null,
   lastDpi: 300,
   lastJpegQuality: 90,
   lastTransparent: false,
@@ -121,6 +126,21 @@ function hrtPrefixFor(symbology: SymbologyId, data: string): string | undefined 
 /* Validation + geometry pipeline                                    */
 /* ---------------------------------------------------------------- */
 
+/** Identifies the barcode on screen; a report is valid only for the barcode it was exported from. */
+function barcodeKey(): string {
+  return JSON.stringify([state.symbology, state.validation?.encodedData ?? '', state.validation?.addon ?? '']);
+}
+
+/** Forgets the last export: its result, verification and approved number belong to one barcode only. */
+function clearExportResult(): void {
+  state.lastResult = null;
+  state.lastVerification = null;
+  state.exportedKey = null;
+  $('export-result').textContent = '';
+  ($('btn-report') as HTMLButtonElement).disabled = true;
+  for (const id of ['appr-product', 'appr-number', 'appr-source']) ($(id) as HTMLInputElement | HTMLTextAreaElement).value = '';
+}
+
 function recompute(): void {
   const validation = validate(state.symbology, state.data, state.options);
   state.validation = validation;
@@ -144,6 +164,7 @@ function recompute(): void {
       });
     }
   }
+  if (state.exportedKey !== null && state.exportedKey !== barcodeKey()) clearExportResult();
   renderMessages();
   renderPrefixBadge();
   ($('addon') as HTMLInputElement).placeholder = validation.addon && !state.options.addon ? validation.addon : '';
@@ -882,10 +903,7 @@ function openExportDialog(): void {
     toast(t('export.fixFirst'));
     return;
   }
-  state.lastResult = null;
-  state.lastVerification = null;
-  $('export-result').textContent = '';
-  ($('btn-report') as HTMLButtonElement).disabled = true;
+  clearExportResult();
   ($('export-filename') as HTMLInputElement).value = defaultFileName();
   state.exportPath = null;
   $('export-dest').textContent = t('export.noDest');
@@ -977,6 +995,7 @@ async function runExport(): Promise<void> {
     cmykBg: [...state.cmykBg] as [number, number, number, number],
   };
 
+  const exporting = barcodeKey();
   const btn = $('btn-export-run') as HTMLButtonElement;
   btn.disabled = true;
   btn.textContent = t('export.running');
@@ -996,8 +1015,11 @@ async function runExport(): Promise<void> {
       box.appendChild(msgEl('error', t('export.failed', { error: res.error ?? 'unknown error' })));
       return;
     }
-    state.lastResult = res.result;
-    state.lastVerification = res.verification ?? null;
+    // The barcode may have changed while the file was being written: no report then.
+    const current = exporting === barcodeKey();
+    state.lastResult = current ? res.result : null;
+    state.lastVerification = current ? res.verification ?? null : null;
+    state.exportedKey = current ? exporting : null;
 
     box.appendChild(msgEl('ok', t('export.saved', { path: res.result.path, kb: (res.result.bytes / 1024).toFixed(1) })));
     for (const n of res.result.notes) box.appendChild(msgEl('info', n));
@@ -1008,7 +1030,7 @@ async function runExport(): Promise<void> {
         for (const d of res.verification.details) box.appendChild(msgEl('info', d));
       }
     }
-    ($('btn-report') as HTMLButtonElement).disabled = false;
+    ($('btn-report') as HTMLButtonElement).disabled = !current;
   } finally {
     btn.disabled = false;
     btn.textContent = t('export.run');
@@ -1021,7 +1043,6 @@ async function runExport(): Promise<void> {
 
 /** Report language: Tier-1 only (English / Arabic) unless more are approved. */
 function reportLang(): string { return lang().code === 'ar' ? 'ar' : 'en'; }
-const escH = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 const REPORT_CSS = `
   body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; max-width: 820px; margin: 28px auto; color: #111827; padding: 0 16px; }
@@ -1032,6 +1053,8 @@ const REPORT_CSS = `
   .svgbox { text-align: center; padding: 18px; border: 1px solid #d1d5db; border-radius: 8px; }
   .note { background: #fef3c7; border: 1px solid #fde68a; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 18px; }
   .ok { color: #166534; font-weight: 600; } .bad { color: #b91c1c; font-weight: 600; }
+  .pending { color: #92400e; font-weight: 600; }
+  table.appr th, table.signoff th { width: 38%; } table.signoff td { height: 26px; } table.signoff { break-inside: avoid; }
   .meta { color: #5B6B82; font-size: 12px; } code { font-family: Consolas, monospace; }
   table.gs1 td, table.gs1 th { font-size: 12px; padding: 4px 8px; }
   @media print { .svgbox { break-inside: avoid; } tr { break-inside: avoid; } }`;
@@ -1050,6 +1073,10 @@ function buildReportHtml(): string {
   const size = physicalSizeMm(g);
   const svg = exportSvg(g, { format: 'svg', fileName: 'report', directory: '', transparentBackground: false } as ExportSettings);
   const ver = state.lastVerification;
+  const field = (id: string) => ($(id) as HTMLInputElement | HTMLTextAreaElement).value.trim();
+  const approval = { product: field('appr-product'), approved: field('appr-number'), source: field('appr-source') };
+  const approvalResult = compareApproved(g.symbology, g.encodedData,
+    ver && !ver.ok ? 'decode-failed' : ver && ver.decoded !== null ? 'decoded-ok' : 'no-decode', approval.approved);
   const rl = reportLang();
   return withLang(rl, () => {
     const docId = reportDocId('VR');
@@ -1086,6 +1113,9 @@ ${ver
        </table>
        ${ver.details ? `<ul dir="ltr">${ver.details.map((d) => `<li>${escH(d)}</li>`).join('')}</ul>` : ''}`
     : `<p>${escH(t('report.noVerify'))}</p>`}
+
+${approvalSectionHtml(approval, approvalResult, t)}
+${signOffHtml(t)}
 
 <div class="note">${escH(t('report.important'))}</div>
 ${ch.footer}
@@ -1378,14 +1408,16 @@ function buildBatchReportHtml(): string {
       const ver = r.verification;
       return `<tr><td style="width:280px" dir="ltr">${svg}</td><td dir="ltr"><code>${escH(entry?.line ?? '')}</code><br><small>${escH(entry?.validation.encodedData ?? '')}</small>${gs1ReportTable(entry?.validation.gs1Elements)}</td>
       <td dir="ltr">${r.ok ? `<span class="ok">${escH(t('report.savedOk'))}</span>` : `<span class="bad">${escH(t('report.error'))}: ${escH(r.error ?? '')}</span>`}<br>
-      ${ver ? (ver.ok ? `<span class="ok">${escH(ver.message)}</span>` : `<span class="bad">${escH(ver.message)}</span>`) : ''}</td></tr>`;
+      ${ver ? (ver.ok ? `<span class="ok">${escH(ver.message)}</span>` : `<span class="bad">${escH(ver.message)}</span>`) : ''}</td><td style="min-width:110px"></td></tr>`;
     }).join('');
     return `<!DOCTYPE html>
 <html lang="${rl}" dir="${rl === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escH(exportFileName(docId))}</title>
 <style>${REPORT_CSS}${ch.css}</style></head><body>
 ${ch.header}
 <p class="meta" dir="ltr">${escH(creatorString())}</p>
-<table><tr><th>${escH(t('report.symbol'))}</th><th>${escH(t('report.data'))}</th><th>${escH(t('report.result'))}</th></tr>${rows}</table>
+<table><tr><th>${escH(t('report.symbol'))}</th><th>${escH(t('report.data'))}</th><th>${escH(t('report.result'))}</th><th>${escH(t('report.appr.approved'))}</th></tr>${rows}</table>
+<p class="meta">${escH(t('report.appr.note'))}</p>
+${signOffHtml(t)}
 <div class="note">${escH(t('report.important'))}</div>
 ${ch.footer}
 </body></html>`;

@@ -24,6 +24,15 @@ Every format gets the same base name: `…_100g.ai`, `…_100g.svg`, `…_100g.p
    **Excel:** format the GTIN column as Text before typing the numbers. A number
    cell loses leading zeros (UPC-A `012345678905` becomes `12345678905`) and
    digits beyond 15, so the app marks such rows invalid instead of guessing.
+   **Approved number (recommended):** add the columns *Approved number*, *Variant*
+   and *Record source* to compare each row with the approved product record. Take
+   the approved number from the product master, not from the GTIN column; a copy
+   always matches and proves nothing. A row that does not match, or whose approved
+   number cannot be used, is blocked. A row without one is exported and marked
+   "not checked". GTINs are compared at 14 digits; in GS1 data only the GTIN (01)
+   is compared. "Retry failed" does not include blocked rows: correct the row,
+   select only the corrected rows and export again. The summary report records the
+   result in *approval_check*.
 4. Back on **Export**, choose formats, template and sub-folders, then **Export All**.
 
 Example: 100 records × 7 formats = 700 files, each read back and decoded

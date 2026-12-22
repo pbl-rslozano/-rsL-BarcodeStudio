@@ -13,6 +13,7 @@ import type { SymbologyId } from '../shared/types';
 import { SYMBOLOGIES, SYMBOLOGY_CATEGORIES } from '../shared/symbologies';
 import { validate } from '../shared/validators';
 import { defaultOptionsFor } from '../shared/symbologies';
+import { compareApproved, supportsApproval } from '../shared/approval';
 import { PLACEHOLDERS, renderName, validateBaseName } from '../shared/batch/naming';
 import { parseCsv, rowsToRecords, MAX_RECORDS } from '../shared/batch/records';
 import {
@@ -75,6 +76,8 @@ interface BemState {
   decisions: Record<string, ConflictAction>;
   confirm: null | 'overwrite' | 'ask';
   presetId: string;
+  /** Import warnings; kept until the list is cleared. */
+  notes: string[];
 }
 
 let S: BemState | null = null;
@@ -142,7 +145,7 @@ export async function openBatchManager(from: { symbology: SymbologyId; data: str
   S = {
     settings, destination: initialFolder, setDefault: false, records, editFormat: settings.formats[0] ?? 'svg',
     tab: 'export', plan: null, folder: null, running: false, progress: null, result: null, lastJob: null,
-    decisions: {}, confirm: null, presetId: settings.activePresetId ?? '',
+    decisions: {}, confirm: null, notes: [], presetId: settings.activePresetId ?? '',
   };
   unsubscribe?.();
   unsubscribe = api?.onProgress((p) => onProgress(p)) ?? null;
@@ -656,6 +659,9 @@ function renderSummary(): void {
   const sel = S.records.filter((r) => r.selected !== false).length;
   const nf = S.settings.formats.length;
   const p = S.plan;
+  // Shown on every tab once approved numbers are in play, so a gap is never hidden.
+  const usesApproval = S.records.some((r) => r.approved?.trim()) || S.notes.some((n) => n.includes('NOT checked'));
+  const unchecked = usesApproval ? S.records.filter((r) => r.selected !== false && !(r.approved?.trim() && supportsApproval(r.symbology))).length : 0;
   const invalid = p ? p.recordIssues.filter((r) => r.errors.length).length : 0;
   box.textContent = '';
   box.append(...[
@@ -663,6 +669,7 @@ function renderSummary(): void {
     h('span', {}, tr('bem.sum.formats', 'Selected formats'), ': ', h('b', { id: 'bem-sum-formats', text: String(nf) })),
     h('span', {}, tr('bem.sum.files', 'Expected files'), ': ', h('b', { id: 'bem-sum-files', text: String(p ? p.expectedFiles : sel * nf) })),
     invalid ? h('span', { class: 'bad' }, tr('bem.sum.invalid', 'Invalid records'), ': ', h('b', { text: String(invalid) })) : null,
+    unchecked ? h('span', { class: 'warn', id: 'bem-sum-unchecked' }, tr('bem.sum.unchecked', 'Not checked against approved number'), ': ', h('b', { text: String(unchecked) })) : null,
     p && p.conflicts ? h('span', { class: 'warn' }, tr('bem.sum.conflicts', 'Existing files'), ': ', h('b', { id: 'bem-sum-conflicts', text: String(p.conflicts) })) : null,
   ].filter((x): x is HTMLSpanElement => !!x));
 }
@@ -807,7 +814,7 @@ function recordsTab(): HTMLElement {
   const allSel = recs.length > 0 && recs.every((r) => r.selected !== false);
   const head = h('input', { type: 'checkbox', checked: allSel, 'aria-label': tr('bem.selectAllRecords', 'Select all records'), onchange: () => { for (const r of recs) r.selected = head.checked; render(); schedulePlan(); } }) as HTMLInputElement;
   const table = h('table', { class: 'bem-table', id: 'bem-records' });
-  table.append(h('thead', {}, h('tr', {}, h('th', {}, head), h('th', { text: '#' }), h('th', { text: tr('bem.col.data', 'Data / GTIN') }), h('th', { text: tr('bem.col.type', 'Type') }), h('th', { text: tr('bem.col.product', 'Product') }), h('th', { text: tr('bem.col.sku', 'SKU') }), h('th', { text: tr('bem.col.rev', 'Rev') }), h('th', { text: tr('bem.col.status', 'Validation') }), h('th', {}))));
+  table.append(h('thead', {}, h('tr', {}, h('th', {}, head), h('th', { text: '#' }), h('th', { text: tr('bem.col.data', 'Data / GTIN') }), h('th', { text: tr('bem.col.type', 'Type') }), h('th', { text: tr('bem.col.product', 'Product') }), h('th', { text: tr('bem.col.variant', 'Variant') }), h('th', { text: tr('bem.col.sku', 'SKU') }), h('th', { text: tr('bem.col.rev', 'Rev') }), h('th', { text: tr('bem.col.approved', 'Approved number') }), h('th', { text: tr('bem.col.source', 'Record source') }), h('th', { text: tr('bem.col.status', 'Validation') }), h('th', {}))));
   const body = h('tbody', {});
   const show = recs.slice(0, 500);
   show.forEach((r, i) => {
@@ -816,11 +823,14 @@ function recordsTab(): HTMLElement {
     body.append(h('tr', { 'data-i': String(i) },
       h('td', {}, cb),
       h('td', { class: 'num', text: String(i + 1) }),
-      h('td', {}, h('input', { type: 'text', value: r.data, dir: 'ltr', spellcheck: false, 'aria-label': tr('bem.col.data', 'Data / GTIN'), oninput: upd('data') })),
+      h('td', {}, h('input', { type: 'text', value: r.data, class: 'num14', dir: 'ltr', spellcheck: false, 'aria-label': tr('bem.col.data', 'Data / GTIN'), oninput: upd('data') })),
       h('td', {}, symbolSelect(r.symbology, (v) => { r.symbology = v; schedulePlan(); renderOneStatus(i); }, tr('bem.col.type', 'Type'))),
       h('td', {}, h('input', { type: 'text', value: r.product ?? '', 'aria-label': tr('bem.col.product', 'Product'), oninput: upd('product') })),
+      h('td', {}, h('input', { type: 'text', value: r.variant ?? '', 'aria-label': tr('bem.col.variant', 'Variant'), oninput: upd('variant') })),
       h('td', {}, h('input', { type: 'text', value: r.sku ?? '', 'aria-label': tr('bem.col.sku', 'SKU'), oninput: upd('sku') })),
       h('td', {}, h('input', { type: 'text', value: r.rev ?? '', class: 'narrow', 'aria-label': tr('bem.col.rev', 'Rev'), oninput: upd('rev') })),
+      h('td', {}, h('input', { type: 'text', value: r.approved ?? '', class: 'num14', dir: 'ltr', spellcheck: false, title: tr('bem.approvedHint', 'Type the number from the approved product record. Do not copy it from the Data column.'), 'aria-label': tr('bem.col.approved', 'Approved number'), oninput: upd('approved') })),
+      h('td', {}, h('input', { type: 'text', value: r.approvalSource ?? '', 'aria-label': tr('bem.col.source', 'Record source'), oninput: upd('approvalSource') })),
       h('td', { class: 'st', id: `bem-rs-${i}` }),
       h('td', {}, h('button', { type: 'button', class: 'btn small', 'aria-label': tr('bem.removeRecord', 'Remove record {n}', { n: i + 1 }), text: '✕', onclick: () => { recs.splice(i, 1); render(); schedulePlan(); } })),
     ));
@@ -838,10 +848,10 @@ function recordsTab(): HTMLElement {
         addRecords(r.records ?? [], r.warnings ?? []);
       } }),
       h('button', { type: 'button', class: 'btn', id: 'bem-remove-unselected', text: tr('bem.removeUnselected', 'Remove unselected'), onclick: () => { S!.records = recs.filter((r) => r.selected !== false); render(); schedulePlan(); } }),
-      h('button', { type: 'button', class: 'btn', id: 'bem-clear', text: tr('bem.clear', 'Clear all'), onclick: () => { S!.records = []; render(); schedulePlan(); } }),
+      h('button', { type: 'button', class: 'btn', id: 'bem-clear', text: tr('bem.clear', 'Clear all'), onclick: () => { S!.records = []; S!.notes = []; render(); schedulePlan(); } }),
       h('span', { class: 'hint', text: tr('bem.maxRecords', 'Up to {n} records per batch.', { n: MAX_RECORDS }) }),
     ),
-    h('div', { id: 'bem-import-msg', class: 'bem-msgs', 'aria-live': 'polite' }),
+    h('div', { id: 'bem-import-msg', class: 'bem-msgs', 'aria-live': 'polite' }, ...S!.notes.map((w) => h('div', { class: 'msg warning', text: w }))),
     recs.length > show.length ? h('div', { class: 'msg info', text: tr('bem.showingFirst', 'Showing the first {n} of {m} records (all are exported).', { n: show.length, m: recs.length }) }) : null,
     h('div', { class: 'bem-table-wrap' }, table),
     section(tr('bem.paste', 'Manual entry'), paste,
@@ -859,11 +869,11 @@ function addRecords(list: BatchRecord[], warnings: string[]): void {
   const take = list.slice(0, Math.max(0, room));
   S!.records.push(...take);
   if (list.length > take.length) warnings = [...warnings, tr('bem.tooMany', '{n} records ignored (limit {max}).', { n: list.length - take.length, max: MAX_RECORDS })];
+  S!.notes = Array.from(new Set([...S!.notes, ...warnings]));
   render();
   const box = document.getElementById('bem-import-msg');
   if (box) {
-    box.append(h('div', { class: 'msg ok', text: tr('bem.imported', '{n} record(s) added.', { n: take.length }) }));
-    for (const w of warnings) box.append(h('div', { class: 'msg warning', text: w }));
+    box.prepend(h('div', { class: 'msg ok', text: tr('bem.imported', '{n} record(s) added.', { n: take.length }) }));
   }
   schedulePlan();
 }
@@ -875,10 +885,14 @@ function renderOneStatus(i: number): void {
   const o = defaultOptionsFor(r.symbology);
   if (r.addon) o.addon = r.addon;
   const v0 = validate(r.symbology, r.data, o);
-  const v = r.importError ? { ...v0, ok: false, errors: [{ message: r.importError } as typeof v0.errors[number]] } : v0;
+  const appr = !r.importError && v0.ok && r.approved?.trim() ? compareApproved(r.symbology, v0.encodedData, 'no-decode', r.approved) : null;
+  const problem = r.importError ?? (appr && (appr.status === 'mismatch' || appr.status === 'cannot-compare') ? appr.reason : null);
+  const v = problem ? { ...v0, ok: false, errors: [{ message: problem } as typeof v0.errors[number]] } : v0;
   cell.textContent = '';
   cell.className = `st ${v.ok ? 'ok' : 'bad'}`;
   cell.append(h('span', { 'aria-hidden': 'true', text: v.ok ? '✓ ' : '✕ ' }), v.ok ? (v.addedCheckDigit ? tr('bem.validCd', 'valid (check digit {d} added)', { d: v.addedCheckDigit }) : tr('bem.valid', 'valid')) : v.errors.map((e) => e.message).join(' '));
+  if (appr?.status === 'match') cell.append(` · ${tr('bem.apprMatch', 'matches the approved number')}`);
+  if (appr?.status === 'not-checked') cell.append(` · ${tr('bem.apprNotCompared', 'approved number NOT compared (barcode type not supported)')}`);
   if (v.ok && v.warnings.length) cell.title = v.warnings.map((w) => w.message).join('\n');
 }
 

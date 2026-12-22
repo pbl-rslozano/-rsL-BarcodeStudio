@@ -261,6 +261,13 @@
       </div>
       <div id="export-summary" class="export-summary" aria-live="polite"></div>
       <div id="export-result" class="export-result" aria-live="polite" dir="ltr"></div>
+      <h3 data-i18n="export.appr">Approved record check (for the report)</h3>
+      <div class="appr-row">
+        <div class="field"><label for="appr-product" data-i18n="report.appr.product">Product / variant</label><input id="appr-product" type="text" maxlength="120" dir="auto" autocomplete="off" /></div>
+        <div class="field"><label for="appr-number" data-i18n="report.appr.approved">Approved number</label><textarea id="appr-number" rows="1" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="appr-hint"></textarea></div>
+        <div class="field"><label for="appr-source" data-i18n="report.appr.source">Record source and version</label><input id="appr-source" type="text" maxlength="120" dir="auto" autocomplete="off" /></div>
+      </div>
+      <p id="appr-hint" class="hint" data-i18n="export.apprHint"></p>
       <div class="dialog-actions">
         <button type="button" id="btn-report" class="btn" disabled data-i18n="export.report" data-i18n-title="export.reportTitle">Verification report</button>
         <span class="spacer"></span>

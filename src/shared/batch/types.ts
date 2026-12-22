@@ -40,6 +40,12 @@ export interface BatchRecord {
   /** EAN-2 / EAN-5 add-on (retail types). */
   addon?: string;
   project?: string;
+  /** Exact product variant (flavour, size, language…). */
+  variant?: string;
+  /** Number from the approved product record; compared with `data`, never derived from it. */
+  approved?: string;
+  /** Where the approved number came from (record name and version). */
+  approvalSource?: string;
   /** Unselected records stay in the list but are not exported. */
   selected?: boolean;
   /** Set by the importer when the cell could not be read faithfully (never exported). */

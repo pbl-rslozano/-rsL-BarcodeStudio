@@ -12,7 +12,7 @@
     "prebuild": "node scripts/bump-build.js",
     "build": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-renderer.js",
     "start": "npm run build && electron .",
-    "test": "npm run build && node --test dist/tests/core.test.js dist/tests/exporters.test.js dist/tests/roundtrip.test.js dist/tests/v12.test.js dist/tests/v13.test.js",
+    "test": "npm run build && node --test dist/tests/core.test.js dist/tests/exporters.test.js dist/tests/roundtrip.test.js dist/tests/v12.test.js dist/tests/v13.test.js dist/tests/approval.test.js",
     "verify:samples": "node dist/tests/verify-samples.js",
     "dist": "npm run build && electron-builder --win nsis",
     "gen:icon": "node dist/scripts/gen-icon.js",
