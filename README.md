@@ -1,10 +1,10 @@
 # rsL Barcode Studio v1.3-free 2026 (build 20261223)
 
-Offline Windows app to create, check and export production-ready barcodes
+Offline app for Windows and Linux to create, check and export production-ready barcodes
 (EAN/UPC, GS1-128, ITF-14, QR, Data Matrix and more). Batch Export Manager
 writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
 
-## Download
+## Download for Windows
 
 - **rsL-BarcodeStudio-v1.3-free-2026-Setup.exe**: Windows installer (64-bit).
   Installs for the current user only (no admin rights needed), adds Start
@@ -13,6 +13,35 @@ writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
 
 The installer is not code-signed, so Windows SmartScreen may show
 "Windows protected your PC" the first time. Click **More info > Run anyway**.
+
+## Download for Linux (64-bit Intel/AMD)
+
+**Ubuntu, Debian, Linux Mint:** download
+`rsL-BarcodeStudio-v1.3-free-2026-linux-amd64.deb`, then in the download folder run:
+
+```
+sudo apt install ./rsL-BarcodeStudio-v1.3-free-2026-linux-amd64.deb
+```
+
+The app is then in your applications menu as **rsL Barcode Studio**. To remove
+it: `sudo apt remove rsl-barcode-studio`.
+
+SHA-256: `9a004bfd24d1a0bc8bb1044bd10c0c9ac070f15b203f82fd931eb467f1227902`
+
+**Other distributions (Fedora, Arch, openSUSE and so on):** download
+`rsL-BarcodeStudio-v1.3-free-2026-linux-x86_64.AppImage`, then run:
+
+```
+chmod +x rsL-BarcodeStudio-v1.3-free-2026-linux-x86_64.AppImage
+./rsL-BarcodeStudio-v1.3-free-2026-linux-x86_64.AppImage
+```
+
+It needs FUSE 2 (`fuse-libs` on Fedora, `fuse2` on Arch).
+
+SHA-256: `0b24753864b2cdbe7784ce46561262ed1285860c6f2ae7e1b637063f09f0bed1`
+
+Both files are complete downloads: click the file above, then **Download raw file**.
+Tested on Ubuntu 24.04 only.
 
 ## What's in this edition
 
@@ -44,10 +73,9 @@ The installer is not code-signed, so Windows SmartScreen may show
 - The Batch Export Manager now closes with ✕, Esc or a click outside it.
   Before, it closed but its panel stayed on screen.
 
-## How to download from this branch
+## How to download the Windows installer from this branch
 
-GitHub cannot hold one file this large in a branch, so the installer is split
-into four parts. Download all five files below into one folder
+The Windows installer is split into four parts. Download all five files below into one folder
 (click each file, then the **Download raw file** button):
 
 1. `rsL-BarcodeStudio-v1.3-free-2026-Setup.exe.part00`
