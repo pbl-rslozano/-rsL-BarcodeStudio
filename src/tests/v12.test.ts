@@ -28,7 +28,7 @@ test('EAN-13 at 100% is 113X = 37.29 mm wide (11X left / 7X right, digit inside 
 });
 
 test('UPC-A 9X/9X = 113X, EAN-8 7X/7X = 81X', () => {
-  assert.equal(Math.round(geo('upca', '03600029145').g.totalWidthModules), 113);
+  assert.equal(Math.round(geo('upca', '01234567890').g.totalWidthModules), 113);
   assert.equal(Math.round(geo('ean8', '9638507').g.totalWidthModules), 81);
 });
 

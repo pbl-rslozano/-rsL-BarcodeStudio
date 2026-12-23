@@ -148,7 +148,7 @@ test('TIFF export: II header, DPI tags, decodable strips', () => {
 });
 
 test('JPEG export: SOI/EOI markers', () => {
-  const g = geometryFor('upca', '036000291452');
+  const g = geometryFor('upca', '012345678905');
   const raster = rasterizeBars(g, baseSettings('jpeg', { dpi: 300 }));
   const jpg = encodeJpeg(raster.rgba, raster.width, raster.height, 85);
   assert.equal(jpg[0], 0xff);

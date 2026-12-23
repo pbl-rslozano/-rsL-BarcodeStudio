@@ -90,7 +90,7 @@ export const SYMBOLOGIES: Record<SymbologyId, SymbologyInfo> = {
     supportsText: true,
     hasCheckDigit: true,
     isGs1: false,
-    example: '036000291452',
+    example: '012345678905',
     hint: 'Enter 11 digits (check digit added automatically) or the full 12 digits to validate your own check digit.',
     standardSize: 'Standard 100% magnification: 37.29 mm symbol width, 25.40 mm bar height, 0.330 mm module.',
   },

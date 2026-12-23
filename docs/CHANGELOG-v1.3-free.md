@@ -147,3 +147,9 @@ and Mint, and an AppImage for other distributions (`npm run dist:linux`).
 - Two labels in Settings and one folder hint no longer mention Windows on Linux. The
   Settings labels say "System" on both; Windows gets this with its next build.
 - Tests: 176 of 176 pass.
+
+## Sample numbers and readme (build 20261223)
+
+- The UPC-A example shown in the app is now the dummy number 012345678905. The tests
+  and samples no longer use numbers that belong to real products.
+- The `README.txt` in the Windows installer describes the installer, not the old zip.

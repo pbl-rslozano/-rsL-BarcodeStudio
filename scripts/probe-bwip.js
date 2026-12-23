@@ -24,7 +24,7 @@ function show(name, bcid, text, opts) {
 
 show('ean13', 'ean13', '5901234123457', {});
 show('ean13-guard-bbs', 'ean13', '5901234123457', {});
-show('upca', 'upca', '036000291452', {});
+show('upca', 'upca', '012345678905', {});
 show('upce', 'upce', '04252614', {});
 show('itf14', 'itf14', '12345678901231', {});
 show('code39', 'code39', 'PART-4711', {});

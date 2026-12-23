@@ -123,7 +123,7 @@ function darkColsInRow(img, y) {
   console.log('col dataBar extent:', JSON.stringify(colExtent(ean, dataBarX)));
 
   // ===== UPC-A =====
-  const upca = await render('upca', '036000291452', { scale: 10, height: 60 });
+  const upca = await render('upca', '012345678905', { scale: 10, height: 60 });
   console.log('\nupca img:', upca.width, 'x', upca.height);
   const runsTopU = darkColsInRow(upca, 10);
   const bottomColsU = darkColsInRow(upca, upca.height - 30);

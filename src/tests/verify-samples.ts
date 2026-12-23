@@ -25,7 +25,7 @@ const OUT_DIR = process.argv[2] ?? path.join(process.cwd(), 'verify-samples-out'
 const SAMPLES: Array<{ symbology: SymbologyId; data: string; label: string }> = [
   { symbology: 'ean13', data: '590123412345', label: 'Retail product (EAN-13)' },
   { symbology: 'ean8', data: '9638507', label: 'Small package (EAN-8)' },
-  { symbology: 'upca', data: '036000291452', label: 'North American retail (UPC-A)' },
+  { symbology: 'upca', data: '012345678905', label: 'North American retail (UPC-A)' },
   { symbology: 'upce', data: '01234565', label: 'Compressed retail (UPC-E)' },
   { symbology: 'isbn', data: '978-0-306-41315-5', label: 'Books (ISBN)' },
   { symbology: 'issn', data: '2049-3630', label: 'Periodicals (ISSN)' },

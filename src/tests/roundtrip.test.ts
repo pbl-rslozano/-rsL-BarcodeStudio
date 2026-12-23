@@ -18,7 +18,7 @@ const rawFn: RawFn = rawFnNode;
 const SAMPLES: Array<[Parameters<typeof validate>[0], string]> = [
   ['ean13', '590123412345'],
   ['ean8', '9638507'],
-  ['upca', '036000291452'],
+  ['upca', '012345678905'],
   ['upce', '01234565'],
   ['isbn', '978-0-306-41315-5'],
   ['issn', '2049-3630'],

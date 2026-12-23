@@ -18,8 +18,8 @@ const optsStrict = { ...opts, validateCheckDigit: true };
 
 test('EAN-13 check digit (known values)', () => {
   assert.equal(gs1Mod10CheckDigit('590123412345'), 7);
-  assert.equal(gs1Mod10CheckDigit('400638133393'), 1); // 4006381333931 (Stabilo)
-  assert.equal(gs1Mod10CheckDigit('03600029145'), 2);  // UPC-A 036000291452
+  assert.equal(gs1Mod10CheckDigit('952000200001'), 9); // GS1 demo prefix 952
+  assert.equal(gs1Mod10CheckDigit('01234567890'), 5);  // UPC-A dummy number 012345678905
 });
 
 test('ITF-14 check digit', () => {
@@ -78,10 +78,10 @@ test('EAN-13: correct 13-digit input verifies', () => {
 test('EAN-8 / UPC-A validation', () => {
   const ean8 = validate('ean8', '9638507', opts);
   assert.equal(ean8.encodedData, '96385074');
-  const upca = validate('upca', '036000291452', opts);
+  const upca = validate('upca', '012345678905', opts);
   assert.equal(upca.ok, true);
-  assert.equal(upca.encodedData, '036000291452');
-  const upcaBad = validate('upca', '036000291453', opts);
+  assert.equal(upca.encodedData, '012345678905');
+  const upcaBad = validate('upca', '012345678906', opts);
   assert.equal(upcaBad.ok, false);
 });
 
