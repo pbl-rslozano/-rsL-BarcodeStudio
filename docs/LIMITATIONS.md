@@ -164,12 +164,10 @@ verification report — never presented as a successful decode.
   included GitHub Actions workflow on a Windows runner to produce a fully re-stamped
   NSIS installer.
 - **Not code-signed** (unchanged) — SmartScreen shows a one-time warning.
-- **Translations**: English is the approved source. The other 17 catalogs (including
-  Tier-1 Arabic) are machine-drafted and marked **DRAFT** in About until a human reviewer
-  signs them off. Symbology names/descriptions, preset names, validation and
-  verification messages from the standards engine, and GS1 prefix notes stay in English
-  (technical/regulatory wording is never machine-translated). Reports are produced in
-  English or Arabic only.
+- **Translations**: the app and its reports are in English only (from build 20261223).
+  The other 17 catalogs, including Arabic, are machine-drafted and stay switched off
+  until a human reviewer signs them off. Symbology names, validation and verification
+  messages and GS1 prefix notes stay in English in every language.
 - **CJK / Devanagari / Bengali fonts** use the Windows system fonts (Microsoft YaHei,
   Yu Gothic, Malgun Gothic, Nirmala UI); Arabic (Noto Naskh) and Urdu (Noto Nastaliq)
   fonts are vendored.
@@ -215,8 +213,6 @@ verification report — never presented as a successful decode.
 - **Network folders**: the write test runs when the folder is chosen and again at
   export; if the connection drops during a run, the files already written stay and
   the rest fail with "Retry failed" available.
-- **Language:** the new screen is English in all 18 languages until the catalogues
-  are reviewed (the app falls back to English for missing strings).
 - **Packaging:** unused alternate builds of the bundled libraries (browser/ESM copies)
   were removed from app.asar to bring it from 38 MB to 14.5 MB; the full test suite
   passes against the pruned set.
@@ -235,7 +231,7 @@ verification report — never presented as a successful decode.
   Aztec. Other types are exported and marked "not compared (type not supported)".
 - Reviewer, decision, date and signature are blank lines on the printed report. The app
   does not store approvals, and the approved number is not saved in project files.
-- The Arabic wording of this section still needs review by an Arabic reader.
+- The Arabic wording of this section is switched off until an Arabic reader reviews it.
 
 ## v1.3-free build
 

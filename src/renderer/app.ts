@@ -24,7 +24,7 @@ import { approvalSectionHtml, escH, signOffHtml } from '../shared/approval-repor
 import { initShell, reportChrome, renderContext, openSettings, openAbout, openShortcuts, openPalette, announce, type ShellApi } from './rsl/shell';
 import { FEATURE_CUSTOMER_DETAILS } from '../shared/edition';
 import { getIdentity, onIdentityChange, exportFileName, setCustomer, exportIdentityJson, importIdentityJson, getStorageKind, setPrefs } from './rsl/identity';
-import { setLang, LANGS, catalogStatus } from './rsl/i18n';
+import { setLang, LANGS, LANG_CHOICE, catalogStatus } from './rsl/i18n';
 import { mountMono3D, type Mono3D } from './rsl/mono3d';
 import { reducedMotion, showSplash } from './rsl/shell';
 import { initBatchManager, openBatchManager, bemTestState, bemTestSet } from './batch-manager';
@@ -42,6 +42,9 @@ interface BarcodeApi {
   openProjectDialog(): Promise<{ path: string; json: string } | null>;
   openProjectAt(path: string): Promise<{ path: string; json: string } | null>;
   saveProjectDialog(defaultName: string): Promise<string | null>;
+  setUnsaved(unsaved: boolean, text: Record<string, string>): void;
+  askUnsaved(): Promise<'save' | 'discard' | 'cancel'>;
+  onSaveBeforeClose(save: () => Promise<boolean>): void;
   openReport(html: string): Promise<void>;
   getRecents(): Promise<string[]>;
   addRecent(path: string): Promise<void>;
@@ -402,6 +405,7 @@ function renderProperties(): void {
     const input = document.createElement('input');
     input.type = 'number'; input.id = id; input.step = String(step); input.min = String(min); input.max = String(max); input.value = String(value);
     input.dir = 'ltr';
+    input.addEventListener('input', markDirty); // typed but not applied yet still counts as unsaved
     input.addEventListener('change', () => {
       const v = parseFloat(input.value);
       if (!Number.isFinite(v)) { input.value = String(value); return; }
@@ -651,28 +655,47 @@ function updateProjectStatus(): void {
   el.textContent = `${name}${state.dirty ? ' •' : ''}`;
   el.title = state.projectPath ?? '';
   $('status-save').textContent = state.dirty ? `● ${t('app.unsaved')}` : `✓ ${t('app.saved')}`;
+  api?.setUnsaved(state.dirty, {
+    message: t('close.message'),
+    detail: t('close.detail', { name: lang().dir === 'rtl' ? isolate(name ?? '') : name ?? '' }),
+    save: t('toolbar.save'),
+    discard: t('close.discard'),
+    cancel: t('settings.cancel'),
+  });
 }
 
-async function saveProject(saveAs: boolean): Promise<void> {
-  if (!api) return;
+/** Resolves true only when the project was written to disk. */
+async function saveProject(saveAs: boolean): Promise<boolean> {
+  if (!api) return false;
+  // A number still being typed is applied on blur; apply it before saving.
+  const active = document.activeElement;
+  if (active instanceof HTMLInputElement && active.type === 'number') active.blur();
   let target = state.projectPath;
   if (!target || saveAs) {
     const suggested = (state.data.replace(/[^\w.-]+/g, '-').slice(0, 40) || 'barcode') + PROJECT_EXTENSION;
     target = await api.saveProjectDialog(suggested);
-    if (!target) return;
+    if (!target) return false;
   }
   const project: ProjectFileV1 = newProject(state.symbology, state.data, state.options, {});
   const bytes = new TextEncoder().encode(serializeProject(project));
   const res = await api.writeFile(target, bytes);
   if (!res.ok) {
     toast(t('toast.saveFailed', { error: res.error ?? 'unknown error' }));
-    return;
+    return false;
   }
   state.projectPath = target;
   state.dirty = false;
   updateProjectStatus();
   await api.addRecent(target);
   toast(t('toast.saved'));
+  return true;
+}
+
+/** "Save before closing?" for New, Open and Recent: true when the current project may be replaced. */
+async function mayReplaceProject(): Promise<boolean> {
+  if (!state.dirty || !api) return true;
+  const choice = await api.askUnsaved();
+  return choice === 'save' ? saveProject(false) : choice === 'discard';
 }
 
 async function openProjectJson(path: string, json: string): Promise<void> {
@@ -686,7 +709,6 @@ async function openProjectJson(path: string, json: string): Promise<void> {
   state.data = p.data;
   state.options = p.options;
   state.projectPath = path;
-  state.dirty = false;
   ($('symbology') as HTMLSelectElement).value = p.symbology;
   ($('data') as HTMLTextAreaElement).value = p.data;
   $('symbology-desc').textContent = SYMBOLOGIES[p.symbology].description;
@@ -694,29 +716,31 @@ async function openProjectJson(path: string, json: string): Promise<void> {
   syncAddonRow();
   renderProperties();
   recompute();
+  state.dirty = false; // after rendering: replacing a field still being typed in marks a change
   updateProjectStatus();
   await api?.addRecent(path);
   toast(t('toast.opened'));
 }
 
 async function openProjectDialog(): Promise<void> {
-  if (!api) return;
+  if (!api || !(await mayReplaceProject())) return;
   const res = await api.openProjectDialog();
   if (res) await openProjectJson(res.path, res.json);
 }
 
 async function openRecent(path: string): Promise<void> {
-  if (!api) return;
+  if (!api || !(await mayReplaceProject())) return;
   const res = await api.openProjectAt(path);
   if (res) await openProjectJson(res.path, res.json);
   else await refreshRecents();
 }
 
-function newProjectAction(): void {
+async function newProjectAction(): Promise<void> {
+  if (!(await mayReplaceProject())) return;
   state.projectPath = null;
-  state.dirty = false;
-  updateProjectStatus();
   applySymbology('ean13');
+  state.dirty = false; // a new, untouched project has nothing to save
+  updateProjectStatus();
   toast(t('toast.new'));
 }
 
@@ -1463,7 +1487,7 @@ function onKeys(e: KeyboardEvent): void {
   const mod = e.ctrlKey || e.metaKey;
   if (!mod) return;
   const k = e.key.toLowerCase();
-  if (k === 'n') { e.preventDefault(); newProjectAction(); }
+  if (k === 'n') { e.preventDefault(); void newProjectAction(); }
   else if (k === 'o') { e.preventDefault(); void openProjectDialog(); }
   else if (k === 's') { e.preventDefault(); void saveProject(e.shiftKey); }
   else if (k === 'e' && e.shiftKey) { e.preventDefault(); openBem(); }
@@ -1481,7 +1505,7 @@ async function init(): Promise<void> {
     toast,
     onBatch: () => { ($('batch-lines') as HTMLElement).focus(); if (batchLines().length > 0) openBatchDialog(); },
     commands: [
-      { id: 'new', label: () => t('toolbar.newTitle'), keys: 'Ctrl N', run: newProjectAction },
+      { id: 'new', label: () => t('toolbar.newTitle'), keys: 'Ctrl N', run: () => { void newProjectAction(); } },
       { id: 'open', label: () => t('toolbar.openTitle'), keys: 'Ctrl O', run: () => { void openProjectDialog(); } },
       { id: 'save', label: () => t('toolbar.saveTitle'), keys: 'Ctrl S', run: () => { void saveProject(false); } },
       { id: 'export', label: () => t('toolbar.exportTitle'), keys: 'Ctrl E', run: openExportDialog },
@@ -1489,7 +1513,7 @@ async function init(): Promise<void> {
       { id: 'bem', label: () => t('bem.title') || 'Batch Export Manager', keys: 'Ctrl Shift E', run: openBem },
       ...(FEATURE_CUSTOMER_DETAILS ? [{ id: 'customer', label: () => t('palette.switchCustomer'), run: () => openPalette('customers') }] : []),
       { id: 'settings', label: () => t('nav.settings'), run: () => openSettings() },
-      { id: 'language', label: () => t('app.language'), run: () => openSettings('appearance') },
+      ...(LANG_CHOICE ? [{ id: 'language', label: () => t('app.language'), run: () => openSettings('appearance') }] : []),
       { id: 'theme', label: () => t('app.theme'), run: () => ($('btn-theme') as HTMLElement).click() },
       { id: 'about', label: () => t('nav.about'), keys: 'F1', run: openAbout },
       { id: 'shortcuts', label: () => t('nav.shortcuts'), keys: '?', run: openShortcuts },
@@ -1612,7 +1636,7 @@ function initEditor(): void {
   if (api) {
     api.onAction((action, arg) => {
       switch (action) {
-        case 'new': newProjectAction(); break;
+        case 'new': void newProjectAction(); break;
         case 'open': openProjectDialog(); break;
         case 'save': saveProject(false); break;
         case 'save-as': saveProject(true); break;
@@ -1625,6 +1649,7 @@ function initEditor(): void {
       }
     });
     api.onRecentsChanged(() => refreshRecents());
+    api.onSaveBeforeClose(() => saveProject(false));
   } else {
     toast(t('toast.outside'));
   }

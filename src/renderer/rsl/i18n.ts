@@ -22,10 +22,11 @@ import de from '../i18n/de.json';
 import es from '../i18n/es.json';
 import pt from '../i18n/pt.json';
 import it from '../i18n/it.json';
+import { reviewedLangs } from '../../shared/languages';
 
 export interface Lang { code: string; native: string; english: string; dir: 'ltr' | 'rtl'; locale: string; flag: string; tier: 1 | 2 }
 
-export const LANGS: Lang[] = [
+const ALL_LANGS: Lang[] = [
   { code: 'en', native: 'English', english: 'English', dir: 'ltr', locale: 'en-GB', flag: 'gb', tier: 1 },
   { code: 'ar', native: 'العربية', english: 'Arabic', dir: 'rtl', locale: 'ar-SA-u-ca-gregory-nu-latn', flag: 'sa', tier: 1 },
   { code: 'ja', native: '日本語', english: 'Japanese', dir: 'ltr', locale: 'ja-JP', flag: 'jp', tier: 2 },
@@ -48,6 +49,11 @@ export const LANGS: Lang[] = [
 
 type Catalog = Record<string, unknown> & { _meta?: { code: string; status: string; reviewer: string | null } };
 const CATALOGS: Record<string, Catalog> = { en, ar, ja, fil, bn, ur, ru, hi, zh, ko, id, ms, tr, fr, de, es, pt, it } as Record<string, Catalog>;
+
+/** Languages offered to the user: reviewed ones only. A saved choice that is not offered falls back to English. */
+export const LANGS: Lang[] = reviewedLangs(ALL_LANGS, (code) => CATALOGS[code]?._meta?.status ?? 'DRAFT');
+/** False while English is the only reviewed language: every language picker is then hidden. */
+export const LANG_CHOICE = LANGS.length > 1;
 
 let current: Lang = LANGS[0];
 const listeners: Array<(l: Lang) => void> = [];
@@ -123,6 +129,6 @@ export function proposedLang(): string {
   const nav = (navigator.language || 'en').toLowerCase();
   const exact = LANGS.find((l) => nav === l.code || nav.startsWith(l.code + '-'));
   if (exact) return exact.code;
-  if (nav.startsWith('tl')) return 'fil';
+  if (nav.startsWith('tl') && langByCode('fil')) return 'fil';
   return 'en';
 }

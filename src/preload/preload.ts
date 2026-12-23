@@ -14,6 +14,13 @@ const api = {
   openProjectDialog: () => ipcRenderer.invoke('open-project-dialog'),
   openProjectAt: (path: string) => ipcRenderer.invoke('open-project-at', path),
   saveProjectDialog: (defaultName: string) => ipcRenderer.invoke('save-project-dialog', defaultName),
+  setUnsaved: (unsaved: boolean, text: unknown) => ipcRenderer.send('unsaved-changes', unsaved, text),
+  askUnsaved: () => ipcRenderer.invoke('ask-unsaved'),
+  onSaveBeforeClose: (save: () => Promise<boolean>) => {
+    ipcRenderer.on('save-before-close', () => {
+      save().catch(() => false).then((saved) => ipcRenderer.send('save-before-close-done', saved));
+    });
+  },
   openReport: (html: string) => ipcRenderer.invoke('open-report', html),
   getRecents: () => ipcRenderer.invoke('get-recents'),
   addRecent: (path: string) => ipcRenderer.invoke('add-recents', path),

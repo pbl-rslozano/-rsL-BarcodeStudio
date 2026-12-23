@@ -11,7 +11,7 @@ import { FEATURE_CUSTOMER_DETAILS } from '../../shared/edition';
 import { DEFAULT_LOGO_IS_OFFICIAL } from '../../generated/default-logo';
 import { brandBlockHtml } from './brand';
 import { FLAGS } from './flags';
-import { LANGS, t, setLang, lang, onLangChange, isolate, catalogStatus, proposedLang, fmtDate, langByCode } from './i18n';
+import { LANGS, LANG_CHOICE, t, setLang, lang, onLangChange, isolate, catalogStatus, proposedLang, fmtDate, langByCode } from './i18n';
 import {
   getIdentity, loadIdentity, onIdentityChange, setCustomer, setOperator, setPrefs, forgetCustomer, getStorageKind,
   validateCustomer, logoFromFile, initials, codeColor, exportIdentityJson, importIdentityJson, SITES, DEFAULT_CUSTOMER, type Customer,
@@ -275,8 +275,8 @@ function customerForm(initial: Customer): CustomerForm {
 export function openWizard(): Promise<void> {
   return new Promise((resolve) => {
     const d = $('wizard-dialog') as HTMLDialogElement;
-    // Steps: 1 language · 2 customer (only with customer details on) · 3 operator.
-    const steps = FEATURE_CUSTOMER_DETAILS ? [1, 2, 3] : [1, 3];
+    // Steps: 1 language (only when there is a choice) · 2 customer (only with customer details on) · 3 operator.
+    const steps = [...(LANG_CHOICE ? [1] : []), ...(FEATURE_CUSTOMER_DETAILS ? [2] : []), 3];
     let idx = 0;
     let step = steps[idx];
     let chosenLang = getIdentity().operator.preferredLang && getIdentity().prefs.firstRunDone ? getIdentity().operator.preferredLang : proposedLang();
@@ -290,9 +290,9 @@ export function openWizard(): Promise<void> {
           : `<p class="hint">${esc(t('wizard.operator'))}</p><div class="field"><label for="wz-op">${esc(t('id.operator'))}</label><input id="wz-op" type="text" maxlength="60" dir="auto" value="${esc(getIdentity().operator.displayName)}" /></div>
              <div class="field"><label for="wz-role">${esc(t('id.role'))}</label><input id="wz-role" type="text" maxlength="40" dir="auto" value="${esc(getIdentity().operator.role)}" /></div>`;
       d.innerHTML = `${dlgHead('wizard-title', t('wizard.title'))}
-        <div class="dlg-body"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="wizard-steps">${steps.map((_n, i) => `<span class="${i <= idx ? 'on' : ''}"></span>`).join('')}</div><span class="hint" style="margin:0">${esc(t('wizard.step', { n: idx + 1, total: steps.length }))}</span></div>${body}</div>
+        <div class="dlg-body">${steps.length > 1 ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="wizard-steps">${steps.map((_n, i) => `<span class="${i <= idx ? 'on' : ''}"></span>`).join('')}</div><span class="hint" style="margin:0">${esc(t('wizard.step', { n: idx + 1, total: steps.length }))}</span></div>` : ''}${body}</div>
         <div class="dlg-foot"><button type="button" class="btn" id="wz-skip">${esc(t('wizard.skip'))}</button><span class="spacer"></span>
-          ${step > 1 ? `<button type="button" class="btn" id="wz-back">${esc(t('wizard.back'))}</button>` : ''}
+          ${idx > 0 ? `<button type="button" class="btn" id="wz-back">${esc(t('wizard.back'))}</button>` : ''}
           <button type="button" class="btn primary" id="wz-next">${esc(step === 3 ? t('wizard.finish') : t('wizard.next'))}</button></div>`;
       wireClose(d);
       if (step === 1) {
@@ -455,7 +455,7 @@ export function openSettings(tab: 'identity' | 'appearance' | 'data' = 'identity
       };
     } else if (tab === 'appearance') {
       body.innerHTML = `
-        <div class="field"><label for="st-lang">${esc(t('app.language'))}</label><select id="st-lang">${LANGS.map((l) => `<option value="${l.code}"${l.code === lang().code ? ' selected' : ''}>${esc(langLabel(l.code))}</option>`).join('')}</select></div>
+        ${LANG_CHOICE ? `<div class="field"><label for="st-lang">${esc(t('app.language'))}</label><select id="st-lang">${LANGS.map((l) => `<option value="${l.code}"${l.code === lang().code ? ' selected' : ''}>${esc(langLabel(l.code))}</option>`).join('')}</select></div>` : ''}
         <div class="field"><label for="st-theme">${esc(t('app.theme'))}</label><select id="st-theme">
           <option value="system"${id.prefs.theme === 'system' ? ' selected' : ''}>Windows · ${esc(t('app.theme.light'))} / ${esc(t('app.theme.dark'))}</option>
           <option value="light"${id.prefs.theme === 'light' ? ' selected' : ''}>${esc(t('app.theme.light'))}</option>
@@ -464,7 +464,7 @@ export function openSettings(tab: 'identity' | 'appearance' | 'data' = 'identity
           <option value="system"${id.prefs.reduceMotion === 'system' ? ' selected' : ''}>${esc(t('settings.motionHint'))}</option>
           <option value="on"${id.prefs.reduceMotion === 'on' ? ' selected' : ''}>✓ ${esc(t('settings.motion'))}</option>
           <option value="off"${id.prefs.reduceMotion === 'off' ? ' selected' : ''}>✕ ${esc(t('settings.motion'))}</option></select></div>`;
-      (body.querySelector('#st-lang') as HTMLSelectElement).onchange = (e) => { void chooseLang((e.target as HTMLSelectElement).value).then(draw); };
+      if (LANG_CHOICE) (body.querySelector('#st-lang') as HTMLSelectElement).onchange = (e) => { void chooseLang((e.target as HTMLSelectElement).value).then(draw); };
       (body.querySelector('#st-theme') as HTMLSelectElement).onchange = async (e) => { await setPrefs({ theme: (e.target as HTMLSelectElement).value as 'light' | 'dark' | 'system' }); applyTheme(); };
       (body.querySelector('#st-motion') as HTMLSelectElement).onchange = async (e) => { await setPrefs({ reduceMotion: (e.target as HTMLSelectElement).value as 'system' | 'on' | 'off' }); applyMotion(); };
     } else {
@@ -639,6 +639,7 @@ export async function initShell(init: ShellInit): Promise<void> {
   onLangChange(() => { renderLangButton(); renderRecall(); applyTheme(); });
 
   // App bar wiring.
+  if (!LANG_CHOICE) ($('btn-lang').parentElement as HTMLElement).style.display = 'none';
   $('btn-lang').onclick = () => { if ($('lang-menu').hidden) openLangMenu(); };
   $('btn-theme').onclick = async () => { await setPrefs({ theme: effectiveTheme() === 'dark' ? 'light' : 'dark' }); applyTheme(); };
   $('btn-contact').onclick = () => { void api.openContact?.(); };

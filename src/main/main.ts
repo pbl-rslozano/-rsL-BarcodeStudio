@@ -24,11 +24,50 @@ import { rawFnNode } from './bwip-raw';
 import { getRecents, addRecent, removeRecent } from './recent';
 import { APP_NAME, DISPLAY_VERSION, BUILD_ID, CONTACT_EMAIL } from '../shared/branding';
 import { registerBatchIpc } from './batch-ipc';
+import { createCloseGuard, closeText, DEFAULT_CLOSE_TEXT, type CloseChoice } from './close-guard';
 import { parseGs1Ais, cleanEncoderError } from '../shared/gs1-ais';
 
 let mainWindow: BrowserWindow | null = null;
 
 const isDev = !!process.env.BARCODE_STUDIO_DEV;
+
+/* "Save before closing?": the page reports unsaved changes, main asks and closes. */
+let closeMessage = DEFAULT_CLOSE_TEXT;
+let finishCloseSave: ((saved: boolean) => void) | null = null;
+
+const closeGuard = createCloseGuard({
+  ask: async () => {
+    if (!mainWindow) return 'discard';
+    const choices: CloseChoice[] = ['save', 'discard', 'cancel'];
+    const res = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      title: closeMessage.title,
+      message: closeMessage.message,
+      detail: closeMessage.detail,
+      buttons: [closeMessage.save, closeMessage.discard, closeMessage.cancel],
+      defaultId: 0,
+      cancelId: 2,
+      noLink: true,
+    });
+    return choices[res.response] ?? 'cancel';
+  },
+  save: () => new Promise<boolean>((resolve) => {
+    finishCloseSave = resolve;
+    mainWindow?.webContents.send('save-before-close');
+  }),
+  close: () => mainWindow?.close(),
+});
+
+ipcMain.on('unsaved-changes', (_e, unsaved: unknown, text: unknown) => {
+  closeMessage = closeText(text);
+  closeGuard.setUnsaved(unsaved === true);
+});
+ipcMain.on('save-before-close-done', (_e, saved: unknown) => {
+  finishCloseSave?.(saved === true);
+  finishCloseSave = null;
+});
+
+ipcMain.handle('ask-unsaved', () => closeGuard.question());
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -52,6 +91,9 @@ function createWindow(): void {
 
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   mainWindow.once('ready-to-show', () => mainWindow?.show());
+  mainWindow.on('close', (e) => { void closeGuard.onClose(e); });
+  // A crashed page has nothing left to save; never trap the person in a dead window.
+  mainWindow.webContents.on('render-process-gone', () => closeGuard.setUnsaved(false));
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -294,7 +336,7 @@ function sanitizeFileName(name: string): string {
 /**
  * v1.2: no native (English-only) menu bar. Every command is in the translated
  * in-app shell (toolbar, navigation rail, command palette Ctrl+K) and the
- * keyboard shortcuts are handled by the renderer, so all 18 languages cover
+ * keyboard shortcuts are handled by the renderer, so every language covers
  * the full UI.
  */
 function buildMenu(): void {
@@ -389,7 +431,7 @@ if (!gotLock) {
         } catch (err) {
           console.error('STEPS_FAIL', err);
         }
-        app.quit();
+        app.exit(0); // not quit(): the runner must not stop at "Save before closing?"
       });
     }
   });

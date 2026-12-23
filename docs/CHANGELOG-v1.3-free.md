@@ -113,3 +113,23 @@ one inside `app.asar.v1.3-backup.zip`.
   before, any such column was ignored silently.
 - **Summary report:** four CSV columns were added at the end: variant, approved_number,
   approval_source, approval_check. JSON has the same data.
+
+## Save before closing (build 20261223)
+
+- Closing the window, New, Open and Recent projects now ask "Save before closing?" when
+  there are unsaved changes, with Save, Don't save and Cancel. Before, the changes were
+  lost without a warning.
+- If the save is cancelled or fails, nothing is closed or replaced.
+- A number typed in a property field but not yet applied counts as a change, and it is
+  included when you save.
+- A new, untouched project is no longer marked "Unsaved changes".
+
+## English only until the translations are reviewed (build 20261223)
+
+- The app and its reports are in English only. The other 17 languages, including the
+  Arabic report, are switched off because their translations are not reviewed yet.
+- The language button, the language step of the first-run setup, the language setting
+  and the language command are hidden. If another language was selected before, the app
+  opens in English.
+- The translations are kept in the source. A language comes back when its file in
+  `src/renderer/i18n` is marked "APPROVED" and the app is rebuilt.
