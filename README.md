@@ -4,7 +4,7 @@
 > `FEATURE_CUSTOMER_DETAILS` in `src/shared/edition.ts` (set it to `true` and rebuild
 > to turn them back on). See `docs/CHANGELOG-v1.3-free.md`.
 
-An offline Windows desktop application for creating, validating, verifying and
+An offline desktop application for Windows and Linux, for creating, validating, verifying and
 exporting standards-compliant barcodes. **Created by rsLozano.**
 
 ![screenshot](../download/barcode-studio-verification/ui/main-window.png)
@@ -91,6 +91,7 @@ npm test        # 86 unit/structural/round-trip tests
 npm start       # run the Electron app
 npm run verify:samples   # export one sample per symbology in all formats + verification
 npm run dist    # Windows NSIS installer (requires Windows or wine; see below)
+npm run dist:linux   # Linux .deb and AppImage (run on 64-bit Linux)
 ```
 
 ## Windows packaging
@@ -111,6 +112,17 @@ installation.
 > The build is intentionally unsigned. Windows SmartScreen shows a one-time
 > warning on first run — choose *More info → Run anyway*. Code signing only
 > becomes necessary for enterprise deployment.
+
+## Linux packaging
+
+`npm ci && npm run dist:linux` on 64-bit Linux writes two files to `release/`:
+
+- a `.deb` for Ubuntu, Debian, Linux Mint and other Debian-based systems
+  (installs to `/opt/rsL Barcode Studio`, adds a menu entry and the command
+  `rsl-barcode-studio`);
+- an `AppImage`, a single file for other distributions. It needs FUSE 2.
+
+Ready-made files are on the `downloads` branch.
 
 ## Architecture
 

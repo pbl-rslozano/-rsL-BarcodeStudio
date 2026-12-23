@@ -117,7 +117,7 @@ export function normalisePreset(raw: unknown): ExportPreset | null {
 
 /** Accessibility + write-permission test for a destination folder. */
 export function checkFolder(folder: string): { ok: boolean; exists: boolean; writable: boolean; message: string } {
-  if (!folder || !path.isAbsolute(folder)) return { ok: false, exists: false, writable: false, message: 'Enter a complete folder path (for example D:\\Barcode Library).' };
+  if (!folder || !path.isAbsolute(folder)) return { ok: false, exists: false, writable: false, message: `Enter a complete folder path (for example ${process.platform === 'win32' ? 'D:\\Barcode Library' : '/home/you/Barcode Library'}).` };
   let exists = false;
   try { exists = fs.statSync(folder).isDirectory(); } catch { exists = false; }
   if (!exists) {

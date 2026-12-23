@@ -133,3 +133,17 @@ one inside `app.asar.v1.3-backup.zip`.
   opens in English.
 - The translations are kept in the source. A language comes back when its file in
   `src/renderer/i18n` is marked "APPROVED" and the app is rebuilt.
+
+## Linux version (build 20261223)
+
+The free edition is now also packaged for 64-bit Linux: a `.deb` for Ubuntu, Debian
+and Mint, and an AppImage for other distributions (`npm run dist:linux`).
+
+- **Saved names on Linux:** the Linux save window does not add the file ending, so a
+  project saved as `myproj` was hidden in the Open window. The app now adds it, and
+  asks before replacing a file that already has the full name.
+- **Reports on Linux** are written to `Documents/Barcode Studio Reports` and stay
+  there. Ubuntu's default browser cannot read the temp folder used on Windows.
+- Two labels in Settings and one folder hint no longer mention Windows on Linux. The
+  Settings labels say "System" on both; Windows gets this with its next build.
+- Tests: 176 of 176 pass.

@@ -215,7 +215,7 @@
   "settings.imported": "Settings imported.",
   "settings.importFailed": "Import failed: {error}",
   "settings.motion": "Reduce motion",
-  "settings.motionHint": "Follows your Windows setting by default.",
+  "settings.motionHint": "Follows your system setting by default.",
   "palette.placeholder": "Type a command or customer…",
   "palette.switchCustomer": "Switch customer…",
   "palette.noResults": "No matching commands.",

@@ -244,3 +244,14 @@ verification report — never presented as a successful decode.
 - Windows-only checks from v1.3 (long paths, network/USB drives, missing drive,
   .ai visual check in Illustrator) still apply; the free build was tested on
   Linux with the same Electron runtime.
+
+## Linux version
+
+- 64-bit Intel/AMD (x86-64) only; no ARM build.
+- Tested on Ubuntu 24.04 with a basic X11 window manager. Not tested on a full GNOME or
+  KDE desktop, on Wayland, or on Debian, Mint, Fedora, Arch or openSUSE.
+- The AppImage needs FUSE 2 (`libfuse2`). On Ubuntu 23.10 and later use the `.deb`:
+  Ubuntu blocks the sandbox of AppImage apps.
+- File and folder names follow the Windows rules (reserved characters, path length) on
+  Linux too, so exported files can be copied to Windows shares.
+- Packages are not signed, and the app does not update itself.

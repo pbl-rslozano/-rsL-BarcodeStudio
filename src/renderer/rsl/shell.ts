@@ -457,7 +457,7 @@ export function openSettings(tab: 'identity' | 'appearance' | 'data' = 'identity
       body.innerHTML = `
         ${LANG_CHOICE ? `<div class="field"><label for="st-lang">${esc(t('app.language'))}</label><select id="st-lang">${LANGS.map((l) => `<option value="${l.code}"${l.code === lang().code ? ' selected' : ''}>${esc(langLabel(l.code))}</option>`).join('')}</select></div>` : ''}
         <div class="field"><label for="st-theme">${esc(t('app.theme'))}</label><select id="st-theme">
-          <option value="system"${id.prefs.theme === 'system' ? ' selected' : ''}>Windows · ${esc(t('app.theme.light'))} / ${esc(t('app.theme.dark'))}</option>
+          <option value="system"${id.prefs.theme === 'system' ? ' selected' : ''}>System · ${esc(t('app.theme.light'))} / ${esc(t('app.theme.dark'))}</option>
           <option value="light"${id.prefs.theme === 'light' ? ' selected' : ''}>${esc(t('app.theme.light'))}</option>
           <option value="dark"${id.prefs.theme === 'dark' ? ' selected' : ''}>${esc(t('app.theme.dark'))}</option></select></div>
         <div class="field"><label for="st-motion">${esc(t('settings.motion'))}</label><select id="st-motion">

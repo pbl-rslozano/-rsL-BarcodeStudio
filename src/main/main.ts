@@ -24,6 +24,8 @@ import { rawFnNode } from './bwip-raw';
 import { getRecents, addRecent, removeRecent } from './recent';
 import { APP_NAME, DISPLAY_VERSION, BUILD_ID, CONTACT_EMAIL } from '../shared/branding';
 import { registerBatchIpc } from './batch-ipc';
+import { reportFolder } from './linux-paths';
+import { askSavePath } from './save-dialog';
 import { createCloseGuard, closeText, DEFAULT_CLOSE_TEXT, type CloseChoice } from './close-guard';
 import { parseGs1Ais, cleanEncoderError } from '../shared/gs1-ais';
 
@@ -125,12 +127,11 @@ function extFilterFor(format: string): { name: string; extensions: string[] } {
 ipcMain.handle('save-export-dialog', async (_e, defaultName: string, format: string) => {
   if (!mainWindow) return null;
   const ext = FORMAT_EXTENSIONS[format as keyof typeof FORMAT_EXTENSIONS] ?? '.bin';
-  const res = await dialog.showSaveDialog(mainWindow, {
+  return askSavePath(mainWindow, {
     title: 'Export barcode',
     defaultPath: path.join(app.getPath('documents'), sanitizeFileName(defaultName) + ext),
     filters: [extFilterFor(format), { name: 'All files', extensions: ['*'] }],
   });
-  return res.canceled || !res.filePath ? null : res.filePath;
 });
 
 ipcMain.handle('write-file', async (_e, filePath: string, data: Uint8Array) => {
@@ -182,12 +183,11 @@ ipcMain.handle('open-project-at', async (_e, p: string) => {
 
 ipcMain.handle('save-project-dialog', async (_e, defaultName: string) => {
   if (!mainWindow) return null;
-  const res = await dialog.showSaveDialog(mainWindow, {
+  return askSavePath(mainWindow, {
     title: 'Save barcode project',
     defaultPath: path.join(app.getPath('documents'), sanitizeFileName(defaultName) + '.bsproj'),
     filters: [{ name: 'Barcode Studio projects', extensions: ['bsproj'] }],
   });
-  return res.canceled || !res.filePath ? null : res.filePath;
 });
 
 const REPORT_PREFIX = 'barcode-studio-report-';
@@ -206,7 +206,9 @@ function sweepReportTemps(maxAgeMs = 24 * 60 * 60 * 1000): void {
 
 ipcMain.handle('open-report', async (_e, html: string) => {
   sweepReportTemps();
-  const file = path.join(app.getPath('temp'), `${REPORT_PREFIX}${Date.now()}.html`);
+  const folder = reportFolder(process.platform, app.getPath('documents'), app.getPath('temp'));
+  await fsp.mkdir(folder, { recursive: true });
+  const file = path.join(folder, `${REPORT_PREFIX}${Date.now()}.html`);
   await fsp.writeFile(file, html, 'utf8');
   await shell.openPath(file);
 });
@@ -240,12 +242,12 @@ ipcMain.handle('open-notices', async () => {
 });
 ipcMain.handle('save-json-dialog', async (_e, defaultName: string, json: string) => {
   if (!mainWindow) return false;
-  const res = await dialog.showSaveDialog(mainWindow, {
+  const file = await askSavePath(mainWindow, {
     defaultPath: path.join(app.getPath('documents'), sanitizeFileName(defaultName)),
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
-  if (res.canceled || !res.filePath) return false;
-  await fsp.writeFile(res.filePath, String(json), 'utf8');
+  if (!file) return false;
+  await fsp.writeFile(file, String(json), 'utf8');
   return true;
 });
 ipcMain.handle('open-json-dialog', async () => {

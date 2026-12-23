@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { rawFnNode } from './bwip-raw';
+import { askSavePath } from './save-dialog';
 import { planJob, runJob } from '../shared/batch/engine';
 import { SettingsStore, checkFolder, createSubfolder, normalisePreset } from '../shared/batch/settings-store';
 import { parseCsv, rowsToRecords } from '../shared/batch/records';
@@ -114,14 +115,14 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
   ipcMain.handle('bem-preset-export', async (_e, preset: ExportPreset) => {
     const win = getWindow();
     if (!win) return false;
-    const res = await dialog.showSaveDialog(win, {
+    const target = await askSavePath(win, {
       title: 'Export preset',
       defaultPath: path.join(app.getPath('documents'), `${String(preset?.name ?? 'preset').replace(/[<>:"/\\|?*]+/g, '_')}.bspreset.json`),
       filters: [{ name: 'Barcode Studio preset', extensions: ['json'] }],
     });
-    if (res.canceled || !res.filePath) return false;
+    if (!target) return false;
     const clean = normalisePreset(preset);
-    await fsp.writeFile(res.filePath, JSON.stringify({ schema: 'rsl-barcode-studio/export-preset', version: 1, preset: clean }, null, 2), 'utf8');
+    await fsp.writeFile(target, JSON.stringify({ schema: 'rsl-barcode-studio/export-preset', version: 1, preset: clean }, null, 2), 'utf8');
     return true;
   });
   ipcMain.handle('bem-preset-import', async () => {
