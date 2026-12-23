@@ -9,7 +9,7 @@ writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
 - **rsL-BarcodeStudio-v1.3-free-2026-Setup.exe**: Windows installer (64-bit).
   Installs for the current user only (no admin rights needed), adds Start
   menu and desktop shortcuts, and an uninstaller in Settings > Apps.
-- SHA-256: `55a74ab4f5ed9fb25fdb0f91676c48190bb74c65098f8bf606f66ea14c38fbde`
+- SHA-256: `eaf3824e9dddc0eae10a6cf7d843a17135b7640e5a9226ece34206c4e7dfe3e2`
 
 The installer is not code-signed, so Windows SmartScreen may show
 "Windows protected your PC" the first time. Click **More info > Run anyway**.
@@ -26,7 +26,7 @@ sudo apt install ./rsL-BarcodeStudio-v1.3-free-2026-linux-amd64.deb
 The app is then in your applications menu as **rsL Barcode Studio**. To remove
 it: `sudo apt remove rsl-barcode-studio`.
 
-SHA-256: `9a004bfd24d1a0bc8bb1044bd10c0c9ac070f15b203f82fd931eb467f1227902`
+SHA-256: `2fc75a860f82de49bf820ac86dfeb626f1a2dfbb945eb317a722cb6cf4624a50`
 
 **Other distributions (Fedora, Arch, openSUSE and so on):** download
 `rsL-BarcodeStudio-v1.3-free-2026-linux-x86_64.AppImage`, then run:
@@ -38,7 +38,7 @@ chmod +x rsL-BarcodeStudio-v1.3-free-2026-linux-x86_64.AppImage
 
 It needs FUSE 2 (`fuse-libs` on Fedora, `fuse2` on Arch).
 
-SHA-256: `0b24753864b2cdbe7784ce46561262ed1285860c6f2ae7e1b637063f09f0bed1`
+SHA-256: `176ea380f97a5bb646b1f1a3d886a73cc2c696446073cff8a0f62ab2665bb434`
 
 Both files are complete downloads: click the file above, then **Download raw file**.
 Tested on Ubuntu 24.04 only.
