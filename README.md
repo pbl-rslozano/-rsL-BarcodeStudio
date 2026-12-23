@@ -1,4 +1,4 @@
-# rsL Barcode Studio v1.3-free 2026 (build 20261210)
+# rsL Barcode Studio v1.3-free 2026 (build 20261222)
 
 Offline Windows app to create, check and export production-ready barcodes
 (EAN/UPC, GS1-128, ITF-14, QR, Data Matrix and more). Batch Export Manager
@@ -9,7 +9,7 @@ writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
 - **rsL-BarcodeStudio-v1.3-free-2026-Setup.exe**: Windows installer (64-bit).
   Installs for the current user only (no admin rights needed), adds Start
   menu and desktop shortcuts, and an uninstaller in Settings > Apps.
-- SHA-256: `ee484ab30bf2482a4c3b3f89e12bca9b206454244cfaa315079e6723ba13435c`
+- SHA-256: `b323517908edff98402b3548a50f5614b782cdfd0a025d090630c36efb89bbb5`
 
 The installer is not code-signed, so Windows SmartScreen may show
 "Windows protected your PC" the first time. Click **More info > Run anyway**.
@@ -19,6 +19,18 @@ The installer is not code-signed, so Windows SmartScreen may show
 - Free edition: no license key needed.
 - Customer details are switched off in this build.
 - Runs fully offline: no network access, no telemetry.
+
+## New in build 20261222
+
+- **Approved-number check:** the verification report and the Batch Export
+  Manager compare the barcode number with the approved number you enter or
+  import, and show Match, Does not match, Not checked or Cannot compare.
+  Batch rows that do not match are blocked.
+
+## Fixed in build 20261213
+
+- GS1 data is checked more strictly (calendar dates, check digits and allowed
+  characters), and the GS1 names in reports are corrected.
 
 ## Fixed in build 20261210
 
