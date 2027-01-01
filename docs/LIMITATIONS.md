@@ -255,3 +255,30 @@ verification report — never presented as a successful decode.
 - File and folder names follow the Windows rules (reserved characters, path length) on
   Linux too, so exported files can be copied to Windows shares.
 - Packages are not signed, and the app does not update itself.
+
+## Create from a GS1 link
+
+- **Get product details** uses the service behind the GS1 Saudi catalogue page. It has no
+  public documentation or terms that we found, so it can change or stop at any time. Ask
+  GS1 Saudi Arabia before you give this function to customers. Its official API needs a key:
+  https://gs1.org.sa/ar/services/api
+- Only GS1 Saudi Arabia is asked. A product registered elsewhere can be missing.
+- The details are shown as received. A unit given only as a number is left out.
+- The button is in the full desktop app only. The light, phone and browser versions make
+  the barcode from the link but do not fetch details.
+- The link and the details are not saved in project files.
+- The Arabic wording is switched off until an Arabic reader reviews it.
+
+## Second-level check (GS1 link and registry)
+
+- The registry result is entered by the reviewer. The app cannot confirm it. "Looked up by / date" is a blank line to complete.
+- A link that matches the barcode shows only that both carry the same number, not that
+  the number belongs to the product.
+- Only the GTIN is compared. Batch, serial and dates in the link are listed, not compared.
+  Compressed GS1 links are not read.
+- The app knows the sites of some GS1 offices. A link on any other site, UPCitemdb and
+  Open Food Facts count as supporting information and never give "Confirmed".
+- Registry sites have their own terms and daily limits, for example 30 free lookups a day
+  on Verified by GS1. When a page opens, its website sees the link or number you look up.
+- The check is in the single-barcode report only, not in batch reports. It is not saved
+  in project files.

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">rsL Barcode Studio</string>
+    <string name="title_activity_main">rsL Barcode Studio</string>
+    <string name="package_name">com.barcodestudio.app</string>
+    <string name="custom_url_scheme">com.barcodestudio.app</string>
+</resources>

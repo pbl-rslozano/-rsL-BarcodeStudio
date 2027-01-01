@@ -171,7 +171,14 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 .export-result { margin-top: 10px; }
 .appr-row textarea { resize: vertical; min-height: 34px; }
 .appr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-@media (max-width: 640px) { .appr-row { grid-template-columns: 1fr; } }
+.gs1link-details { margin-top: 10px; font-size: 13px; }
+.gs1link-details dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0 0 8px; }
+.gs1link-details dt { color: var(--text-dim); } .gs1link-details dd { margin: 0; overflow-wrap: anywhere; }
+.link-row { display: grid; grid-template-columns: 1fr auto 1fr 1.4fr; gap: 10px; align-items: end; }
+.link-row .field { margin-bottom: 0; }
+.link-status { margin: 4px 0 8px; font-size: 12px; min-height: 16px; }
+.link-status.ok { color: var(--ok); } .link-status.bad { color: var(--error); }
+@media (max-width: 640px) { .appr-row, .link-row { grid-template-columns: 1fr; } }
 .dialog-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 
 .toast {

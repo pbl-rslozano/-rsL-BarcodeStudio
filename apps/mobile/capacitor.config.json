@@ -1,0 +1,10 @@
+{
+  "appId": "com.barcodestudio.app",
+  "appName": "rsL Barcode Studio",
+  "webDir": "../../dist-web",
+  "android": { "webContentsDebuggingEnabled": false, "allowMixedContent": false },
+  "ios": { "webContentsDebuggingEnabled": false },
+  "plugins": {
+    "CapacitorSQLite": { "iosDatabaseLocation": "Library/BarcodeStudio", "iosIsEncryption": false, "androidIsEncryption": false }
+  }
+}

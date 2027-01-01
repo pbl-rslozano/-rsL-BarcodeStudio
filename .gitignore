@@ -3,3 +3,4 @@ dist/
 release/
 install.log
 *.log
+dist-web/

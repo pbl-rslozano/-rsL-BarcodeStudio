@@ -72,14 +72,15 @@ build number embedded in the app and every export.
 - **Project files** — versioned `.bsproj` JSON documents (data + settings,
   separate from exported artwork) with a migration-aware loader and a
   recent-projects list.
-- **Offline & private** — no network access of any kind, no telemetry, no
-  account. Keyboard accessible throughout (menu accelerators, Enter on the
+- **Offline & private** — no telemetry, no account. The full desktop app goes online only when you press
+  **Get product details**, and then sends only the product number to GS1 Saudi Arabia.
+  **Open in browser** in the second-level check opens a registry page in your own browser. Keyboard accessible throughout (menu accelerators, Enter on the
   preview opens the export dialog, focus-visible states, ARIA live regions).
 - **Provenance in every file** — export metadata (PDF producer/creator, EPS
   `%%Creator`, SVG `<desc>`, DXF comment) embeds
-  `Barcode Studio <version> (build <n>) — created by rsLozano`. The build
-  number increments automatically with every compile (`build.json`,
-  `scripts/bump-build.js`) and is shown in the title bar, the About dialog and
+  `Barcode Studio <version> (build <date>.<counter>) — created by rsLozano`. The
+  counter goes up with every compile and never repeats (`build.json`,
+  `scripts/build-number.js`) and is shown in the title bar, the About dialog and
   the top bar.
 
 ## Development
@@ -87,12 +88,17 @@ build number embedded in the app and every export.
 ```bash
 npm ci          # install dependencies
 npm run build   # bump build number + tsc + esbuild renderer bundle
-npm test        # 86 unit/structural/round-trip tests
+npm test        # 196 unit/structural/round-trip tests
 npm start       # run the Electron app
 npm run verify:samples   # export one sample per symbology in all formats + verification
 npm run dist    # Windows NSIS installer (requires Windows or wine; see below)
 npm run dist:linux   # Linux .deb and AppImage (run on 64-bit Linux)
 ```
+
+## Phone, tablet, browser and light desktop
+
+The same app also builds for Android, iPhone and iPad, the browser, and as a small
+desktop installer for Windows and Mac. See `docs/CROSS-PLATFORM.md`.
 
 ## Windows packaging
 

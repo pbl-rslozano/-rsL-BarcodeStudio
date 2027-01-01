@@ -9,6 +9,11 @@ Everything that existed in v1.2 is still there (the exporter changes are listed 
 batch list, reports, languages, identity, licence. The v1.2 test suite (99
 tests) still passes unchanged.
 
+## After build 20261226: numbering and new platforms
+
+- The build number is now `date.counter`, for example `20261226.51`. The counter goes up with every build, so two builds on one day no longer look the same.
+- New versions from the same code: Android, iPhone and iPad (project only, needs a Mac to build), browser, and a light desktop installer. See `CROSS-PLATFORM.md`.
+
 ## How to open it
 
 - Toolbar button **Batch Export Manager…**, the side-rail icon, **Ctrl+Shift+E**,

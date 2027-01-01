@@ -21,6 +21,8 @@ const api = {
       save().catch(() => false).then((saved) => ipcRenderer.send('save-before-close-done', saved));
     });
   },
+  openLookup: (source: string, link: string, gtin: string) => ipcRenderer.invoke('open-lookup', source, link, gtin),
+  productDetails: (gtin: string) => ipcRenderer.invoke('product-details', gtin),
   openReport: (html: string) => ipcRenderer.invoke('open-report', html),
   getRecents: () => ipcRenderer.invoke('get-recents'),
   addRecent: (path: string) => ipcRenderer.invoke('add-recents', path),

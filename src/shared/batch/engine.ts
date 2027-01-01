@@ -410,7 +410,7 @@ export async function runJob(job: BatchJob, hooks: RunHooks): Promise<JobResult>
   if (!cancelled && job.zip) {
     hooks.onProgress?.({ done, total, phase: 'zip' });
     const written = files.filter((f) => f.status === 'written' && f.path);
-    const entries = [...written.map((f) => f.path!), ...result.summaryPaths].map((p) => ({ name: path.relative(job.destination, p), data: fs.readFileSync(p) }));
+    const entries = await Promise.all([...written.map((f) => f.path!), ...result.summaryPaths].map(async (p) => ({ name: path.relative(job.destination, p), data: await fsp.readFile(p) })));
     if (entries.length) {
       const zp0 = uniquePath(path.join(job.destination, `BatchExport_${st}.zip`));
       const zp = (await writeAtomic(zp0, writeZip(entries), {} as RunHooks, undefined, async () => undefined, { onExists: (t) => uniquePath(t) })) ?? zp0;

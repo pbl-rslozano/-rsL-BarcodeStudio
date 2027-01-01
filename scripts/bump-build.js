@@ -4,33 +4,26 @@
  * embed the same rsL identity (version, display version, build ID, author).
  *
  * Display version follows the rsL App Identity System: `v<major.minor> <year>`.
- * Build ID: `<yyyymmdd>` (release date); the incremental counter is BUILD_NUMBER.
+ * Build ID: `<yyyymmdd>.<counter>`; the counter (BUILD_NUMBER) goes up by one on every
+ * build and is never reused. The rules are in scripts/build-number.js.
  * Runs automatically before every compile ("prebuild" npm script).
- * Set RSL_BUILD_DATE=YYYYMMDD to pin the date part (reproducible builds).
+ * Set RSL_BUILD_DATE=YYYYMMDD to set the date part (never earlier than the last build).
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { nextBuild } = require('./build-number');
 
 const root = path.join(__dirname, '..');
-const buildJsonPath = path.join(root, 'build.json');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-let build = 1;
-try {
-  build = JSON.parse(fs.readFileSync(buildJsonPath, 'utf8')).build || 1;
-} catch { /* first run */ }
-build += 1;
-fs.writeFileSync(buildJsonPath, JSON.stringify({ build }, null, 2) + '\n');
+const { build, ymd, builtAt } = nextBuild(root);
 
-const now = new Date();
-const builtAt = now.toISOString();
-const ymd = process.env.RSL_BUILD_DATE || builtAt.slice(0, 10).replace(/-/g, '');
 const [maj, min] = pkg.version.split('.');
 const year = ymd.slice(0, 4);
 // Edition suffix (package.json "rslEdition", e.g. "free") → "v1.3-free 2026".
 const edition = pkg.rslEdition ? `-${pkg.rslEdition}` : '';
 const displayVersion = `v${maj}.${min}${edition} ${year}`;
-const buildId = ymd; // rsL build ID = release date (yyyymmdd); the counter stays in BUILD_NUMBER
+const buildId = `${ymd}.${build}`; // date + counter: the counter never repeats, so no two builds look the same
 
 const out = `/**
  * GENERATED FILE — do not edit. Regenerated on every build by scripts/bump-build.js.
@@ -46,7 +39,7 @@ export const BUILT_AT = ${JSON.stringify(builtAt)};
 export const APP_AUTHOR = ${JSON.stringify('rsLozano')};
 export const CONTACT_EMAIL = 'rslozano@gmail.com';
 
-/** rsL build stamp, always shown after the brand: "v1.2 2026 · build 20261101.4". */
+/** rsL build stamp, always shown after the brand: "v1.3 2026 · build 20261226.47". */
 export function buildStamp(): string {
   return \`\${DISPLAY_VERSION} · build \${BUILD_ID}\`;
 }
@@ -58,7 +51,7 @@ export function poweredBy(): string {
 
 /** Full creator string used in export metadata. */
 export function creatorString(): string {
-  return \`rsL \${APP_NAME} \${DISPLAY_VERSION} (build \${BUILD_ID} #\${BUILD_NUMBER}) — created by \${APP_AUTHOR}\`;
+  return \`rsL \${APP_NAME} \${DISPLAY_VERSION} (build \${BUILD_ID}) — created by \${APP_AUTHOR}\`;
 }
 `;
 const genDir = path.join(root, 'src', 'generated');

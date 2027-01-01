@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fs-link"
+description = "Enables the fs_link command without any pre-configured scope."
+commands.allow = ["fs_link"]
+
+[[permission]]
+identifier = "deny-fs-link"
+description = "Denies the fs_link command without any pre-configured scope."
+commands.deny = ["fs_link"]

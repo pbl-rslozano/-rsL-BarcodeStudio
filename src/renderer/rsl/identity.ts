@@ -12,7 +12,7 @@ export interface Operator { displayName: string; role: string; preferredLang: st
 export interface Prefs { theme: 'light' | 'dark' | 'system'; reduceMotion: 'system' | 'on' | 'off'; firstRunDone: boolean; navCollapsed: boolean }
 export interface Identity { schema: 1; customer: Customer; operator: Operator; recent: Customer[]; prefs: Prefs; updatedAt: string }
 
-export type StorageKind = 'indexeddb' | 'localstorage' | 'session';
+export type StorageKind = 'sqlite' | 'indexeddb' | 'localstorage' | 'session';
 
 export const SITES = ['SITE3', 'SITE4', 'SITE5', 'SITE6', 'SITE7', 'SITE9', 'SITE10', 'SITE11'];
 
@@ -173,10 +173,24 @@ async function idbPut(value: Identity): Promise<void> {
   });
 }
 
+/** Phone and desktop shells keep the identity in their own SQLite file; null means "use the browser storage below". */
+interface NativeStore { get(): Promise<unknown>; put(value: Identity): Promise<void> }
+const nativeStore = async (): Promise<NativeStore | null> =>
+  (await (window as unknown as { barcodeAPI?: { identityStore?: () => Promise<NativeStore | null> } }).barcodeAPI?.identityStore?.()) ?? null;
+
 const storageBlocked = (): boolean => !!(window as unknown as { barcodeAPI?: { flags?: { blockStorage?: boolean } } }).barcodeAPI?.flags?.blockStorage;
 
 export async function loadIdentity(): Promise<Identity> {
   if (storageBlocked()) { storageKind = 'session'; identity = defaults(); return identity; }
+  try {
+    const native = await nativeStore();
+    if (native) {
+      identity = normIdentity(await native.get());
+      storageKind = 'sqlite';
+      await native.put(identity);
+      return identity;
+    }
+  } catch { /* fall through */ }
   try {
     const raw = await idbGet();
     storageKind = 'indexeddb';
@@ -199,6 +213,7 @@ export async function loadIdentity(): Promise<Identity> {
 async function persist(): Promise<void> {
   identity.updatedAt = new Date().toISOString();
   try {
+    if (storageKind === 'sqlite') { await (await nativeStore())!.put(identity); return; }
     if (storageKind === 'indexeddb') { await idbPut(identity); return; }
     if (storageKind === 'localstorage') { localStorage.setItem(LS_KEY, JSON.stringify(identity)); return; }
   } catch {

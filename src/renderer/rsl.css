@@ -77,7 +77,7 @@ html[data-script="indic"] body { font-family: Inter, "Nirmala UI", "Noto Sans De
 
 /* ---- rsL brand block: monogram → rsL App → by rsLozano → build ---- */
 .brand-slot { flex: 0 1 auto; min-width: 0; }
-.rsl-brand { display: flex; align-items: center; gap: 9px; max-width: 260px; min-width: 0; direction: ltr; unicode-bidi: isolate; }
+.rsl-brand { display: flex; align-items: center; gap: 9px; max-width: 340px; min-width: 0; direction: ltr; unicode-bidi: isolate; }
 .rsl-mono { width: 40px; height: 32px; flex: 0 0 auto; display: block; }
 .rsl-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .rsl-name { font-family: var(--font-brand); font-weight: 700; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }

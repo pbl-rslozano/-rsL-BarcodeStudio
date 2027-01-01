@@ -17,10 +17,12 @@ import { scanWarnings, GS1_X_TARGET } from '../shared/warnings';
 import { newProject, parseProject, serializeProject, PROJECT_EXTENSION } from '../shared/project';
 import { exportSvg } from '../shared/export/svg';
 import { creatorString } from '../shared/branding';
-import { t, tMaybe, onLangChange, isolate, lang, withLang, fmtNumber } from './rsl/i18n';
+import { t, tMaybe, onLangChange, isolate, lang, withLang, fmtDate, fmtNumber } from './rsl/i18n';
 import { cleanEncoderError } from '../shared/gs1-ais';
 import { compareApproved } from '../shared/approval';
 import { approvalSectionHtml, escH, signOffHtml } from '../shared/approval-report';
+import type { ProductAnswer, ProductDetails } from '../shared/product-lookup';
+import { barcodeGtin, compareLink, linkBarcode, linkCheckHtml, lookupNumber, lookupUrl, parseGs1Link, LOOKUP_RESULTS, LOOKUP_SOURCES, type LinkCheckInput } from '../shared/gs1-link';
 import { initShell, reportChrome, renderContext, openSettings, openAbout, openShortcuts, openPalette, announce, type ShellApi } from './rsl/shell';
 import { FEATURE_CUSTOMER_DETAILS } from '../shared/edition';
 import { getIdentity, onIdentityChange, exportFileName, setCustomer, exportIdentityJson, importIdentityJson, getStorageKind, setPrefs } from './rsl/identity';
@@ -45,6 +47,9 @@ interface BarcodeApi {
   setUnsaved(unsaved: boolean, text: Record<string, string>): void;
   askUnsaved(): Promise<'save' | 'discard' | 'cancel'>;
   onSaveBeforeClose(save: () => Promise<boolean>): void;
+  openLookup(source: string, link: string, gtin: string): Promise<boolean>;
+  /** Only in the full desktop app; the other versions cannot reach the service. */
+  productDetails?(gtin: string): Promise<ProductAnswer>;
   openReport(html: string): Promise<void>;
   getRecents(): Promise<string[]>;
   addRecent(path: string): Promise<void>;
@@ -141,7 +146,8 @@ function clearExportResult(): void {
   state.exportedKey = null;
   $('export-result').textContent = '';
   ($('btn-report') as HTMLButtonElement).disabled = true;
-  for (const id of ['appr-product', 'appr-number', 'appr-source']) ($(id) as HTMLInputElement | HTMLTextAreaElement).value = '';
+  for (const id of ['appr-product', 'appr-number', 'appr-source', 'link-url', 'link-source', 'link-result', 'link-shown']) ($(id) as HTMLInputElement | HTMLTextAreaElement).value = '';
+  fillReportFromDetails();
 }
 
 function recompute(): void {
@@ -167,6 +173,7 @@ function recompute(): void {
       });
     }
   }
+  dropOldDetails();
   if (state.exportedKey !== null && state.exportedKey !== barcodeKey()) clearExportResult();
   renderMessages();
   renderPrefixBadge();
@@ -934,7 +941,155 @@ function openExportDialog(): void {
   renderFormatList();
   renderFormatOptions();
   updateExportSummary();
+  renderLinkCheck();
   ($('export-dialog') as HTMLDialogElement).showModal();
+}
+
+/* ---- Barcode and product details from a GS1 link ---- */
+
+let madeFrom = '';
+let details: { product: ProductDetails; link: string; at: Date; used: boolean } | null = null;
+
+function linkStatus(kind: 'ok' | 'bad' | '', text: string): void {
+  $('gs1link-status').textContent = text;
+  $('gs1link-status').className = `link-status ${kind}`;
+}
+
+/** Makes the barcode from the link in the box. Leaving the box does it once per link, so later edits of the data stay; pasting always does it. */
+function createFromLink(pasted = false): void {
+  const link = ($('gs1link') as HTMLInputElement).value.trim();
+  if (link === madeFrom && !pasted) return;
+  madeFrom = link;
+  setDetails(null);
+  const p = link ? parseGs1Link(link) : null;
+  ($('btn-gs1link-get') as HTMLButtonElement).disabled = !p?.ok;
+  if (!p) { linkStatus('', ''); return; }
+  if (!p.ok) { linkStatus('bad', p.reason); return; }
+  const made = linkBarcode(p, state.symbology);
+  if (made.symbology !== state.symbology) applySymbology(made.symbology);
+  state.options.addon = '';
+  syncAddonRow();
+  ($('data') as HTMLTextAreaElement).value = state.data = made.data;
+  markDirty();
+  renderProperties();
+  recompute();
+  linkStatus('ok', t('gs1link.made', { type: SYMBOLOGIES[made.symbology].name, number: lookupNumber(p.gtin) }));
+}
+
+const productName = (p: ProductDetails) => p.name || p.nameAr;
+
+function setDetails(next: typeof details): void {
+  if (details?.used) for (const id of ['link-url', 'link-source', 'link-result', 'link-shown']) linkField(id).value = '';
+  details = next;
+  renderDetails();
+}
+
+/** Details belong to one product number. */
+function dropOldDetails(): void {
+  const g = state.geometry;
+  if (details && (!g || barcodeGtin(g.symbology, g.encodedData) !== details.product.gtin)) { setDetails(null); linkStatus('', ''); }
+}
+
+async function getDetails(): Promise<void> {
+  const link = madeFrom;
+  const p = parseGs1Link(link);
+  if (!p.ok || !api?.productDetails) return;
+  const btn = $('btn-gs1link-get') as HTMLButtonElement;
+  btn.disabled = true;
+  linkStatus('', t('gs1link.wait'));
+  const answer = await api.productDetails(p.gtin).catch((): ProductAnswer => ({ ok: false, reason: 'offline' }));
+  if (link !== madeFrom) return; // another link was entered meanwhile
+  btn.disabled = false;
+  const g = state.geometry;
+  if (!g || barcodeGtin(g.symbology, g.encodedData) !== p.gtin) { linkStatus('bad', t('gs1link.other')); return; }
+  if (!answer.ok) { setDetails(null); linkStatus('bad', t(`gs1link.${answer.reason}`)); return; }
+  linkStatus('', '');
+  setDetails({ product: answer.product, link, at: new Date(), used: false });
+}
+
+function renderDetails(): void {
+  const box = $('gs1link-details');
+  box.replaceChildren();
+  box.hidden = !details;
+  if (!details) return;
+  const { product, at, used } = details;
+  const dl = document.createElement('dl');
+  for (const [key, value] of [['name', product.name], ['nameAr', product.nameAr], ['brand', product.brand], ['company', product.company], ['size', product.size]]) {
+    if (!value) continue;
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = t(`gs1link.${key}`);
+    dd.textContent = value;
+    dd.dir = 'auto';
+    dl.append(dt, dd);
+  }
+  const use = document.createElement('button');
+  use.type = 'button';
+  use.id = 'btn-gs1link-use';
+  use.className = 'btn';
+  use.disabled = used;
+  use.textContent = t('gs1link.use');
+  use.addEventListener('click', () => { if (details) { details.used = true; fillReportFromDetails(); renderDetails(); } });
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = t(used ? 'gs1link.used' : 'gs1link.check', { date: fmtDate(at, true) });
+  box.append(dl, use, note);
+}
+
+const shownText = (p: ProductDetails) => [productName(p), p.brand, p.company].filter(Boolean).join(' · ').slice(0, 200);
+
+/** The reviewer still records the registry result; the app never confirms it. */
+function fillReportFromDetails(): void {
+  if (!details?.used) return;
+  renderLinkCheck(); // the lists are empty until the export dialog was opened once
+  linkField('link-url').value = details.link;
+  linkField('link-source').value = 'gs1sa';
+  linkField('link-shown').value = shownText(details.product);
+}
+
+/* ---- Second-level check: GS1 link and registry lookup ---- */
+
+const linkField = (id: string) => $(id) as HTMLInputElement | HTMLSelectElement;
+function linkInput(): LinkCheckInput {
+  const input = { link: linkField('link-url').value.trim(), source: linkField('link-source').value, result: linkField('link-result').value, shown: linkField('link-shown').value.trim() };
+  return { ...input, fetched: !!details?.used && input.source === 'gs1sa' && input.shown === shownText(details.product) };
+}
+
+function renderLinkCheck(): void {
+  const fill = (id: string, options: Array<[string, string]>) => {
+    const sel = $(id) as HTMLSelectElement;
+    const value = sel.value;
+    sel.replaceChildren(...options.map(([v, label]) => new Option(label, v)));
+    sel.value = value;
+  };
+  fill('link-source', [['', '—'], ...LOOKUP_SOURCES.map((s): [string, string] => [s.id, s.name ?? t('export.linkSourceLink')])]);
+  fill('link-result', [['', t('report.link.r.none')], ...LOOKUP_RESULTS.map((r): [string, string] => [r, t(`report.link.r.${r}`)])]);
+  updateLinkStatus();
+}
+
+function updateLinkStatus(): void {
+  const { link, source } = linkInput();
+  const box = $('link-status');
+  const r = state.geometry ? compareLink(state.geometry.symbology, state.geometry.encodedData, 'no-decode', link) : null;
+  box.textContent = r && link ? r.reason : '';
+  box.className = `link-status ${r?.status === 'match' ? 'ok' : 'bad'}`;
+  ($('btn-link-open') as HTMLButtonElement).disabled = !lookupUrl(source, link);
+}
+
+/** What the reviewer recorded belongs to one link and one source only. */
+function resetLookup(): void {
+  linkField('link-result').value = '';
+  linkField('link-shown').value = '';
+  updateLinkStatus();
+}
+
+async function openLookup(): Promise<void> {
+  const g = state.geometry;
+  if (!api || !g) return;
+  const { link, source } = linkInput();
+  const gtin = barcodeGtin(g.symbology, g.encodedData);
+  if (!gtin && source !== 'link') { toast(t('export.linkNoGtin')); return; }
+  if (!(await api.openLookup(source, link, gtin ?? ''))) toast(t('export.linkFailed'));
 }
 
 /** <App>_<CODE>_<doc-id>_<yyyymmdd> — doc-id = symbology + encoded data (+ add-on). */
@@ -1001,6 +1156,8 @@ async function runExport(): Promise<void> {
   if (!g || !v?.ok) { toast(t('export.fixFirst')); return; }
 
   const fileName = ($('export-filename') as HTMLInputElement).value.trim() || defaultFileName();
+  // Phone and browser hand the finished file over, so there is no folder to choose first.
+  if (!state.exportPath && document.documentElement.dataset.files === 'deliver') state.exportPath = await api.saveExportDialog(fileName, state.exportFormat);
   const directory = state.exportPath ? state.exportPath.slice(0, Math.max(state.exportPath.lastIndexOf('\\'), state.exportPath.lastIndexOf('/'))) : '';
   if (!directory) {
     toast(t('export.chooseFirst'));
@@ -1099,8 +1256,10 @@ function buildReportHtml(): string {
   const ver = state.lastVerification;
   const field = (id: string) => ($(id) as HTMLInputElement | HTMLTextAreaElement).value.trim();
   const approval = { product: field('appr-product'), approved: field('appr-number'), source: field('appr-source') };
-  const approvalResult = compareApproved(g.symbology, g.encodedData,
-    ver && !ver.ok ? 'decode-failed' : ver && ver.decoded !== null ? 'decoded-ok' : 'no-decode', approval.approved);
+  const decode = ver && !ver.ok ? 'decode-failed' : ver && ver.decoded !== null ? 'decoded-ok' : 'no-decode';
+  const approvalResult = compareApproved(g.symbology, g.encodedData, decode, approval.approved);
+  const link = linkInput();
+  const linkResult = compareLink(g.symbology, g.encodedData, decode, link.link);
   const rl = reportLang();
   return withLang(rl, () => {
     const docId = reportDocId('VR');
@@ -1139,6 +1298,7 @@ ${ver
     : `<p>${escH(t('report.noVerify'))}</p>`}
 
 ${approvalSectionHtml(approval, approvalResult, t)}
+${linkCheckHtml(link, linkResult, t)}
 ${signOffHtml(t)}
 
 <div class="note">${escH(t('report.important'))}</div>
@@ -1467,6 +1627,7 @@ function toast(message: string): void {
 
 /** Re-render everything that carries translated text (language switch). */
 function rerenderAll(): void {
+  renderDetails();
   renderPresets();
   renderProperties();
   renderFormatList();
@@ -1500,6 +1661,12 @@ function onKeys(e: KeyboardEvent): void {
 
 async function init(): Promise<void> {
   exposeTestHooks();
+  if (api?.productDetails) {
+    document.documentElement.dataset.lookup = 'ask';
+    document.querySelector<HTMLElement>('.status-offline [data-i18n]')!.dataset.i18n = 'app.offlineAsk';
+    $('btn-gs1link-get').hidden = false;
+  }
+  $('gs1link-hint').dataset.i18n = api?.productDetails ? 'gs1link.hintAsk' : 'gs1link.hint';
   await initShell({
     api: api ?? {},
     toast,
@@ -1537,6 +1704,7 @@ function openBem(fromBatchList = false): void {
     symbology: state.symbology,
     data: state.data,
     addon: state.options.addon,
+    product: details?.used ? productName(details.product) : undefined,
     lines: fromBatchList === true ? allBatchValues() : undefined,
   });
 }
@@ -1598,6 +1766,10 @@ function initEditor(): void {
     recompute();
   });
 
+  $('gs1link').addEventListener('input', (e) => { if (/^insertFrom(Paste|Drop)/.test((e as InputEvent).inputType)) createFromLink(true); });
+  $('gs1link').addEventListener('change', () => createFromLink());
+  $('btn-gs1link-get').addEventListener('click', () => { void getDetails(); });
+
   $('btn-new').addEventListener('click', newProjectAction);
   $('btn-open').addEventListener('click', openProjectDialog);
   $('btn-save').addEventListener('click', () => saveProject(false));
@@ -1611,6 +1783,15 @@ function initEditor(): void {
   $('btn-report').addEventListener('click', () => {
     if (api && state.lastResult) api.openReport(buildReportHtml());
   });
+  $('link-url').addEventListener('input', () => {
+    // A pasted link is normally looked up on its own site.
+    const { link, source } = linkInput();
+    if (link && !source) linkField('link-source').value = 'link';
+    if (!link && source === 'link') linkField('link-source').value = '';
+    resetLookup();
+  });
+  $('link-source').addEventListener('change', resetLookup);
+  $('btn-link-open').addEventListener('click', () => { void openLookup(); });
   $('btn-restore-defaults').addEventListener('click', restoreDefaultSizes);
 
   // Batch generation (1–20 at once).

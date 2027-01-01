@@ -401,7 +401,7 @@ export function openAbout(): void {
       <div>${brandBlockHtml(effectiveTheme() === 'light')}
         <div class="about-stamp" dir="ltr">rsL ${esc(APP_NAME)} · ${esc(buildStamp())}</div></div></div>
     <div class="dlg-body">
-      <p>${esc(t('about.offline'))}</p>
+      <p>${esc(t(document.documentElement.dataset.lookup ? 'about.offlineAsk' : 'about.offline'))}</p>
       <p class="hint">${esc(t('about.verifyNote'))}</p>
       ${DEFAULT_LOGO_IS_OFFICIAL || !FEATURE_CUSTOMER_DETAILS ? '' : '<p class="hint" lang="en">Company Logo: the default slot shows a text tile — the official company SVG is not bundled in this build. Add it in Settings → Identity, or place it at assets/customer/default-logo.svg before building.</p>'}
       <h3 style="font-size:13px;margin:16px 0 6px">${esc(t('about.languages'))}</h3>

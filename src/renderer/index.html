@@ -111,6 +111,15 @@
       <main class="layout" id="main-content">
         <!-- ============ Left: symbology & data ============ -->
         <aside class="panel left" data-i18n-aria="left.type">
+          <section class="group" id="gs1link-group">
+            <h2><label for="gs1link" data-i18n="gs1link.title">Create from a GS1 link</label></h2>
+            <input id="gs1link" type="text" maxlength="2000" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/01/09520002000019" aria-describedby="gs1link-status gs1link-hint" />
+            <p id="gs1link-status" class="link-status" aria-live="polite" dir="auto"></p>
+            <button type="button" id="btn-gs1link-get" class="btn" disabled hidden data-i18n="gs1link.get">Get product details</button>
+            <p id="gs1link-hint" class="hint"></p>
+            <div id="gs1link-details" class="gs1link-details" aria-live="polite" hidden></div>
+          </section>
+
           <section class="group">
             <h2 data-i18n="left.presets">Presets</h2>
             <div id="presets" class="presets" role="listbox" data-i18n-aria="left.presets"></div>
@@ -268,6 +277,16 @@
         <div class="field"><label for="appr-source" data-i18n="report.appr.source">Record source and version</label><input id="appr-source" type="text" maxlength="120" dir="auto" autocomplete="off" /></div>
       </div>
       <p id="appr-hint" class="hint" data-i18n="export.apprHint"></p>
+      <h3 data-i18n="export.link">Second-level check: GS1 link and registry (for the report)</h3>
+      <div class="field"><label for="link-url" data-i18n="report.link.link">GS1 link</label><input id="link-url" type="text" maxlength="2000" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="link-status link-hint" /></div>
+      <p id="link-status" class="link-status" aria-live="polite" dir="ltr"></p>
+      <div class="link-row">
+        <div class="field"><label for="link-source" data-i18n="report.link.source">Looked up in</label><select id="link-source"></select></div>
+        <button type="button" id="btn-link-open" class="btn" data-i18n="export.linkOpen">Open in browser</button>
+        <div class="field"><label for="link-result" data-i18n="report.link.result">Registry result</label><select id="link-result"></select></div>
+        <div class="field"><label for="link-shown" data-i18n="report.link.shown">Product and company shown</label><input id="link-shown" type="text" maxlength="200" dir="auto" autocomplete="off" /></div>
+      </div>
+      <p id="link-hint" class="hint" data-i18n="export.linkHint"></p>
       <div class="dialog-actions">
         <button type="button" id="btn-report" class="btn" disabled data-i18n="export.report" data-i18n-title="export.reportTitle">Verification report</button>
         <span class="spacer"></span>

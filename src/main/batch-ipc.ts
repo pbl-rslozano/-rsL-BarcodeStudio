@@ -9,9 +9,8 @@ import path from 'node:path';
 import { rawFnNode } from './bwip-raw';
 import { askSavePath } from './save-dialog';
 import { planJob, runJob } from '../shared/batch/engine';
-import { SettingsStore, checkFolder, createSubfolder, normalisePreset } from '../shared/batch/settings-store';
-import { parseCsv, rowsToRecords } from '../shared/batch/records';
-import { readXlsx } from '../shared/batch/xlsx';
+import { SettingsStore, checkFolder, createSubfolder } from '../shared/batch/settings-store';
+import { MAX_RECORD_FILE, presetFileText, readPresetFile, readRecordFile } from '../shared/batch/import';
 import type { BatchJob, BemSettings, ExportPreset } from '../shared/batch/types';
 import type { SymbologyId } from '../shared/types';
 
@@ -74,11 +73,8 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
     const file = res.filePaths[0];
     try {
       const st = await fsp.stat(file);
-      if (st.size > 20 * 1024 * 1024) return { ok: false, error: 'The file is larger than 20 MB.' };
-      const buf = await fsp.readFile(file);
-      const rows = /\.xlsx$/i.test(file) || buf.subarray(0, 2).toString('latin1') === 'PK' || buf.subarray(0, 4).toString('hex') === 'd0cf11e0'
-        ? readXlsx(buf) : parseCsv(buf.toString('utf8'));
-      const out = rowsToRecords(rows, fallback);
+      if (st.size > MAX_RECORD_FILE) return { ok: false, error: 'The file is larger than 20 MB.' };
+      const out = readRecordFile(file, await fsp.readFile(file), fallback);
       log(`import ${file}: ${out.records.length} records`);
       return { ok: true, file, ...out };
     } catch (err) { return { ok: false, error: err instanceof Error ? err.message : String(err) }; }
@@ -121,8 +117,7 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
       filters: [{ name: 'Barcode Studio preset', extensions: ['json'] }],
     });
     if (!target) return false;
-    const clean = normalisePreset(preset);
-    await fsp.writeFile(target, JSON.stringify({ schema: 'rsl-barcode-studio/export-preset', version: 1, preset: clean }, null, 2), 'utf8');
+    await fsp.writeFile(target, presetFileText(preset), 'utf8');
     return true;
   });
   ipcMain.handle('bem-preset-import', async () => {
@@ -136,9 +131,9 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
       try {
         const st = await fsp.stat(f);
         if (st.size > 1024 * 1024) throw new Error('file too large');
-        const j = JSON.parse(await fsp.readFile(f, 'utf8'));
-        const list = Array.isArray(j) ? j : j?.preset ? [j.preset] : Array.isArray(j?.presets) ? j.presets : [j];
-        for (const p of list) { const n = normalisePreset(p); if (n) presets.push({ ...n, id: `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` }); else errors.push(`${path.basename(f)}: not a valid preset`); }
+        const read = readPresetFile(await fsp.readFile(f, 'utf8'));
+        presets.push(...read.presets);
+        for (let i = 0; i < read.invalid; i++) errors.push(`${path.basename(f)}: not a valid preset`);
       } catch (err) { errors.push(`${path.basename(f)}: ${err instanceof Error ? err.message : String(err)}`); }
     }
     return { presets, errors };

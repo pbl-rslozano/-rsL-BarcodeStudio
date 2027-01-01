@@ -1,0 +1,97 @@
+# Builds every platform from one commit. Start it by hand: Actions > Build all platforms > Run workflow.
+# The build number is the one in build.json: raise it with `npm run build:web` and commit before starting.
+name: Build all platforms
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RSL_KEEP_BUILD: '1' # every job builds the same number
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:web
+      - uses: actions/upload-artifact@v4
+        with: { name: web-app, path: dist-web }
+
+  desktop:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, args: '--bundles nsis' }
+          - { os: macos-latest, name: mac, args: '--target universal-apple-darwin --bundles dmg' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+        if: runner.os == 'macOS'
+      - run: npm ci
+      - run: npm run build:web
+      - run: cargo test --locked
+        working-directory: apps/desktop/src-tauri
+      - run: node scripts/dist-desktop.js ${{ matrix.args }}
+        env:
+          APPLE_SIGNING_IDENTITY: '-' # ad-hoc: runs after "Open Anyway"; no Apple account needed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            apps/desktop/src-tauri/target/**/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/**/bundle/dmg/*.dmg
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build:web
+      - name: Read the signing key
+        env:
+          KEY: ${{ secrets.BS_KEYSTORE_BASE64 }}
+        run: if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/bs.keystore"; echo "BS_KEYSTORE=$RUNNER_TEMP/bs.keystore" >> "$GITHUB_ENV"; fi
+      - run: node scripts/dist-android.js
+        env:
+          BS_KEYSTORE_PASSWORD: ${{ secrets.BS_KEYSTORE_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: release/*.apk }
+
+  # Proves that the iPhone app compiles. A file for a real iPhone needs an Apple Developer account.
+  iphone:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+      - run: npx cap sync ios
+        working-directory: apps/mobile
+      - name: Build for the simulator
+        working-directory: apps/mobile/ios/App
+        run: |
+          BUILD=$(node -p "require('../../../../build.json').build")
+          VERSION=$(node -p "require('../../../../package.json').version")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSION" CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-simulator, path: apps/mobile/ios/App/build/Build/Products/Release-iphonesimulator/App.app }

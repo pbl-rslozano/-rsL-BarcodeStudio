@@ -1,0 +1,55 @@
+/* Additions for the phone, browser and light desktop versions. */
+.web-dialog .dlg-body p { margin: 0 0 8px; }
+.web-field { display: grid; gap: 6px; }
+.web-field input { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.web-dialog .dlg-foot { flex-wrap: wrap; justify-content: flex-end; }
+.web-projects { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.web-projects li { display: flex; flex-wrap: wrap; gap: 6px; }
+.web-projects .web-open { flex: 1 1 200px; display: grid; justify-items: start; text-align: start; overflow-wrap: anywhere; }
+.web-viewer { width: min(1000px, 96vw); height: 92vh; }
+.web-viewer[open] { display: flex; flex-direction: column; }
+.web-viewer .dlg-body { flex: 1; padding: 0; min-height: 0; }
+.web-viewer iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+.web-viewer pre { margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Files are handed over, not written to a folder the person picks. */
+[data-files="deliver"] :is(#btn-browse, #btn-batch-browse, #bem-open-folder, #bem-restore-default) { display: none; }
+
+/* Notches and rounded corners. */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+/* Fingers need bigger targets than a mouse. */
+@media (pointer: coarse) {
+  button, .btn, select, input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"]) { min-height: 48px; }
+  button { min-width: 48px; }
+}
+
+/* One column scrolls as a whole; panels keep their natural height. */
+@media (max-width: 960px) {
+  .layout { display: flex; flex-direction: column; }
+  .layout > .panel { flex: none; overflow: visible; }
+}
+
+/* Phones: navigation at the bottom, actions in one compact block. */
+@media (max-width: 599px) {
+  .shell { flex-direction: column-reverse; }
+  .nav-rail, .nav-rail:not(.expanded) { width: 100% !important; flex-direction: row; justify-content: space-around; padding: 4px; border: 0; border-top: 1px solid var(--border); }
+  .nav-item { justify-content: center; }
+  .nav-item span, .nav-spacer, .nav-collapse, #nav-shortcuts { display: none; }
+  .main-col { min-height: 0; }
+  .page-context, .appbar .company-logo { display: none; }
+  .page-head { gap: 8px; }
+  .page-head .topbar-actions { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .topbar-actions .spacer { display: none; }
+  .project-status { grid-column: 1 / -1; }
+  #btn-bem { grid-column: span 2; }
+  .statusbar .status-item, .status-credit { display: none; }
+}
+[data-files="deliver"] #export-dest { display: none; }
+@media (max-width: 720px) {
+  .rsl-build-full { display: inline; } /* the build number stays readable on a phone */
+  .bem-presets { flex: 1 1 100%; flex-wrap: wrap; }
+  .bem-presets select { flex: 1 1 220px; min-width: 0; }
+  .export-dialog { width: 96vw; padding: 14px; }
+  .export-dialog .export-grid { grid-template-columns: minmax(0, 1fr); }
+}

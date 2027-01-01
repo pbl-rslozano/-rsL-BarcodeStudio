@@ -125,7 +125,7 @@ export function initBatchManager(opts: { toast: (m: string) => void }): void {
   toastFn = opts.toast;
 }
 
-export async function openBatchManager(from: { symbology: SymbologyId; data: string; addon?: string; lines?: string[] }): Promise<void> {
+export async function openBatchManager(from: { symbology: SymbologyId; data: string; addon?: string; product?: string; lines?: string[] }): Promise<void> {
   const api = bem();
   defaults = { symbology: from.symbology, data: from.data, addon: from.addon };
   let settings: BemSettings;
@@ -141,7 +141,7 @@ export async function openBatchManager(from: { symbology: SymbologyId; data: str
   const lines = (from.lines ?? []).filter((l) => l.trim());
   const records: BatchRecord[] = lines.length
     ? lines.map((l) => ({ data: l.trim(), symbology: from.symbology, selected: true }))
-    : [{ data: from.data.trim(), symbology: from.symbology, addon: from.addon || undefined, selected: true }];
+    : [{ data: from.data.trim(), symbology: from.symbology, addon: from.addon || undefined, ...(from.product ? { product: from.product } : {}), selected: true }];
   S = {
     settings, destination: initialFolder, setDefault: false, records, editFormat: settings.formats[0] ?? 'svg',
     tab: 'export', plan: null, folder: null, running: false, progress: null, result: null, lastJob: null,

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fs-copy-new"
+description = "Enables the fs_copy_new command without any pre-configured scope."
+commands.allow = ["fs_copy_new"]
+
+[[permission]]
+identifier = "deny-fs-copy-new"
+description = "Denies the fs_copy_new command without any pre-configured scope."
+commands.deny = ["fs_copy_new"]

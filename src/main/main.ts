@@ -3,9 +3,10 @@
  *
  * Security model: contextIsolation on, no Node integration in the renderer,
  * all file access through the narrow IPC surface below. The application makes
- * no network requests of any kind (fully offline).
+ * one kind of network request: the 'product-details' lookup, and only when the
+ * user presses its button. Everything else is blocked.
  */
-import { app, BrowserWindow, ipcMain, dialog, Menu, shell, session } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, dialog, Menu, shell, session } from 'electron';
 
 // Offline guarantee (v1.2): stop Chromium background services that would
 // otherwise phone home (spell-check dictionary downloads via
@@ -18,7 +19,8 @@ app.commandLine.appendSwitch('no-pings');
 import path from 'node:path';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
-import { runExport, runBatchExport, FORMAT_EXTENSIONS } from '../shared/export/exporter';
+import { runBatchExport, FORMAT_EXTENSIONS } from '../shared/export/exporter';
+import { handleExport } from '../shared/export/request';
 import type { ExportRequest, BatchExportRequest } from '../shared/types';
 import { rawFnNode } from './bwip-raw';
 import { getRecents, addRecent, removeRecent } from './recent';
@@ -27,7 +29,8 @@ import { registerBatchIpc } from './batch-ipc';
 import { reportFolder } from './linux-paths';
 import { askSavePath } from './save-dialog';
 import { createCloseGuard, closeText, DEFAULT_CLOSE_TEXT, type CloseChoice } from './close-guard';
-import { parseGs1Ais, cleanEncoderError } from '../shared/gs1-ais';
+import { lookupNumber, lookupUrl } from '../shared/gs1-link';
+import { fetchProduct } from '../shared/product-lookup';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -213,6 +216,17 @@ ipcMain.handle('open-report', async (_e, html: string) => {
   await shell.openPath(file);
 });
 
+/** Second-level check: opens a registry page in the default browser, not in the app. */
+ipcMain.handle('open-lookup', async (_e, source: unknown, link: unknown, gtin: unknown) => {
+  const url = lookupUrl(String(source ?? ''), String(link ?? '')); // checked here: the page cannot open other addresses
+  if (!url) return false;
+  if (/^\d{14}$/.test(String(gtin))) clipboard.writeText(lookupNumber(String(gtin)));
+  try { await shell.openExternal(url); return true; } catch { return false; }
+});
+
+/** Runs in its own in-memory session, because the session of the page blocks every request. */
+ipcMain.handle('product-details', (_e, gtin: unknown) => fetchProduct(String(gtin ?? ''), (url, init) => session.fromPartition('product-details').fetch(url, init)));
+
 registerBatchIpc(() => mainWindow);
 
 ipcMain.handle('get-recents', () => getRecents());
@@ -280,52 +294,7 @@ ipcMain.handle('export-batch', async (_e, request: BatchExportRequest) => {
   }
 });
 
-const GS1_SYMBOLOGIES = new Set(['gs1-128', 'gs1datamatrix', 'databarexpanded']);
-
-/** Main re-checks GS1 data from the renderer: elements must parse and match the encoded data exactly. */
-function gs1RequestError(request: ExportRequest): string | undefined {
-  const els = request.gs1Elements;
-  if (!els || els.length === 0) return GS1_SYMBOLOGIES.has(request.symbology) ? 'GS1 data is missing its Application Identifiers.' : undefined;
-  const parsed = parseGs1Ais(els.map((e) => `(${e.ai})${e.value}`).join(''));
-  if (!parsed.ok) return parsed.errors.join(' ');
-  if (parsed.raw !== request.encodedData) return 'GS1 elements do not match the encoded data. Edit the data again and re-export.';
-  return undefined;
-}
-
-ipcMain.handle('export', async (_e, request: ExportRequest) => {
-  try {
-    const gs1Err = gs1RequestError(request);
-    if (gs1Err) return { ok: false, error: gs1Err };
-    const out = await runExport({
-      symbology: request.symbology,
-      encodedData: request.encodedData,
-      options: request.options,
-      gs1Elements: request.gs1Elements,
-      hrtPrefix: request.hrtPrefix,
-      rawFn: rawFnNode,
-      settings: request.settings,
-      verify: request.verify,
-    });
-
-    // Derive the destination path from the settings.
-    if (!request.settings.directory || !request.settings.fileName) {
-      return { ok: false, error: 'Choose a destination file first.' };
-    }
-    const ext = FORMAT_EXTENSIONS[request.settings.format] ?? '';
-    const fileName = request.settings.fileName.toLowerCase().endsWith(ext)
-      ? request.settings.fileName
-      : request.settings.fileName + ext;
-    const dest = path.join(request.settings.directory, fileName);
-
-    await fsp.mkdir(path.dirname(dest), { recursive: true });
-    await fsp.writeFile(dest, Buffer.from(out.bytes));
-
-    out.result.path = dest;
-    return { ok: true, result: out.result, verification: out.verification };
-  } catch (err) {
-    return { ok: false, error: cleanEncoderError(err instanceof Error ? err.message : String(err)) };
-  }
-});
+ipcMain.handle('export', (_e, request: ExportRequest) => handleExport(request, rawFnNode));
 
 /* ------------------------------------------------------------------ */
 /* Menu                                                                */
@@ -361,7 +330,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    // Offline guarantee: nothing in this app should ever touch the network.
+    // Offline guarantee: the page itself never touches the network.
     app.on('web-contents-created', (_e, contents) => {
       contents.setWindowOpenHandler(() => ({ action: 'deny' }));
       contents.on('will-navigate', (e, url) => {

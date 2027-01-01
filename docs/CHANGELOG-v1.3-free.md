@@ -153,3 +153,28 @@ and Mint, and an AppImage for other distributions (`npm run dist:linux`).
 - The UPC-A example shown in the app is now the dummy number 012345678905. The tests
   and samples no longer use numbers that belong to real products.
 - The `README.txt` in the Windows installer describes the installer, not the old zip.
+
+## Second-level check: GS1 link and registry (build 20261226)
+
+- The export dialog has a new section for the verification report. Paste a GS1 link
+  (for example `https://id.gs1.org/01/09520002000019`) and the app reads the product
+  number from it, checks its check digit and compares it with the barcode.
+- **Open in browser** opens the link, or Verified by GS1, the GS1 US database, UPCitemdb
+  or Open Food Facts, in your own browser. For a UPC or EAN without a link, choose one
+  of these. The barcode number is copied, ready to paste. The app itself stays offline.
+- You record what the page shows: found and same product, found and different product,
+  or not found, with the product and company name.
+- The report shows one result. "Confirmed by registry lookup" needs a GS1 source, the
+  same product and no failed comparison. A different number or product is "Problem
+  found". Everything else is "Not confirmed" or "Not checked".
+- Changing the link or the source clears the recorded result.
+
+## Create from a GS1 link (build 20261231)
+
+- New box at the top of the editor. Paste a product link and the app makes the barcode from
+  the number in it: EAN-13, EAN-8, UPC-A or ITF-14, by the length of the number. If GS1-128
+  or GS1 DataMatrix is already chosen, that type is kept and gets the batch and dates too.
+- **Get product details** (full desktop app only) asks GS1 Saudi Arabia for the name, brand,
+  company and size. The app goes online only when you press it and sends only the number.
+- **Use these details** puts the name in the Batch Export Manager and the details in the
+  verification report. You still record the registry result yourself.

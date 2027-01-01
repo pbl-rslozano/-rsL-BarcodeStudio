@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fs-sweep"
+description = "Enables the fs_sweep command without any pre-configured scope."
+commands.allow = ["fs_sweep"]
+
+[[permission]]
+identifier = "deny-fs-sweep"
+description = "Denies the fs_sweep command without any pre-configured scope."
+commands.deny = ["fs_sweep"]

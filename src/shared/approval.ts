@@ -61,7 +61,7 @@ export function approvedGtin14(symbology: SymbologyId, approved: string): { key:
 }
 
 /** GTIN in the barcode at 14 digits; null when it holds none. */
-function encodedGtin14(symbology: SymbologyId, encodedData: string): string | null {
+export function encodedGtin14(symbology: SymbologyId, encodedData: string): string | null {
   if (GS1_TYPES.has(symbology)) {
     const p = parseGs1Ais(encodedData);
     return p.ok ? p.elements.find((e) => e.ai === '01')?.value ?? null : null;

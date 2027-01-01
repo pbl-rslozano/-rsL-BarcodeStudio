@@ -1,0 +1,14 @@
+{
+  "name": "barcode-studio-mobile",
+  "private": true,
+  "description": "Android and iPhone shell. The plugins are listed here so that the Capacitor tool finds them; they install from the root package.",
+  "dependencies": {
+    "@capacitor-community/sqlite": "9.0.0",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3"
+  }
+}

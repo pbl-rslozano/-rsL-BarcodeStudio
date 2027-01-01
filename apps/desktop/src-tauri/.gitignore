@@ -1,0 +1,3 @@
+target/
+gen/
+tauri.build.conf.json
