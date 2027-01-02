@@ -46,8 +46,8 @@ export async function openProjectList(d: Deps): Promise<Opened | null> {
         const f = await d.openFile(['.rslbak']);
         if (!f) return null;
         let backup: { data?: Record<string, unknown> };
-        try { backup = JSON.parse(new TextDecoder().decode(f.bytes)); } catch { throw new Error('This is not a Barcode Studio backup.'); }
-        if (Object.keys(backup?.data ?? {}).some((c) => !d.collections.includes(c))) throw new Error('This is not a Barcode Studio backup.');
+        try { backup = JSON.parse(new TextDecoder().decode(f.bytes)); } catch { throw new Error('This is not an rsL Barcode Studio backup.'); }
+        if (Object.keys(backup?.data ?? {}).some((c) => !d.collections.includes(c))) throw new Error('This is not an rsL Barcode Studio backup.');
         if (await choose('Restore this backup?', 'Projects with the same name are replaced by the ones in the backup. Other projects stay.', [['restore', 'Restore'], ['cancel', 'Cancel']]) !== 'restore') return null;
         await importSnapshot(d.port, backup, { appId: APP_CODE, maxSchemaVersion: 0, mode: 'merge' });
         return 'Backup restored. Close and open the app to see it.';

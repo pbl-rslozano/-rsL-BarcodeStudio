@@ -1,5 +1,5 @@
 appId: com.barcodestudio.app
-productName: Barcode Studio
+productName: rsL Barcode Studio
 copyright: Released under the MIT license
 
 directories:
@@ -51,8 +51,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Barcode Studio
-  artifactName: BarcodeStudio-Setup-${version}.${ext}
+  shortcutName: rsL Barcode Studio
+  artifactName: rsL-BarcodeStudio-Setup-${version}.${ext}
 
 # Linux (npm run dist:linux): .deb for Ubuntu, Debian and Mint; AppImage for other distributions.
 linux:

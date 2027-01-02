@@ -1,7 +1,13 @@
-# rsL Barcode Studio — v1.3-free 2026 (build 20261130)
+# Barcode Studio — v1.3-free 2026 (build 20261130)
 
 A free build of v1.3. Everything in v1.3, including the Batch Export Manager,
 works as before. Two things changed.
+
+## Build 52: new app logo
+
+- New logo: an atom whose nucleus is made of bars, in the app bar, splash, About and every icon. It turns into a barcode and back when the app starts, when you open About, and when you click it. In About you can also drag it round. Nothing moves when the computer is set to reduce motion.
+- The name stays rsL Barcode Studio. The Windows program file now shows this name and logo in its details too.
+- Projects, settings and updates work as before.
 
 ## 1. License system removed
 

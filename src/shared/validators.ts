@@ -169,11 +169,11 @@ function validateEan13(input: string, options: BarcodeOptions): ValidationResult
       if (options.validateCheckDigit) {
         return err(`The check digit you entered (${input[12]}) does not match the computed value (${expected}). Check the last digit or re-type the number.`);
       }
-      return err(`This 13-digit number is not valid: the check digit should be ${expected}, not ${input[12]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This 13-digit number is not valid: the check digit should be ${expected}, not ${input[12]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(input, { checkDigitNote: 'Check digit verified.' });
   }
-  return err(`EAN-13 uses 13 digits. You entered ${input.length}. Enter 12 digits and let Barcode Studio add the check digit, or all 13 digits.`);
+  return err(`EAN-13 uses 13 digits. You entered ${input.length}. Enter 12 digits and let rsL Barcode Studio add the check digit, or all 13 digits.`);
 }
 
 function validateEan8(input: string, options: BarcodeOptions): ValidationResult {
@@ -196,11 +196,11 @@ function validateEan8(input: string, options: BarcodeOptions): ValidationResult 
       if (options.validateCheckDigit) {
         return err(`The check digit you entered (${input[7]}) does not match the computed value (${expected}).`);
       }
-      return err(`This 8-digit number is not valid: the check digit should be ${expected}, not ${input[7]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This 8-digit number is not valid: the check digit should be ${expected}, not ${input[7]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(input, { checkDigitNote: 'Check digit verified.' });
   }
-  return err(`EAN-8 uses 8 digits. You entered ${input.length}. Enter 7 digits and let Barcode Studio add the check digit, or all 8 digits.`);
+  return err(`EAN-8 uses 8 digits. You entered ${input.length}. Enter 7 digits and let rsL Barcode Studio add the check digit, or all 8 digits.`);
 }
 
 function validateUpca(input: string, options: BarcodeOptions): ValidationResult {
@@ -223,11 +223,11 @@ function validateUpca(input: string, options: BarcodeOptions): ValidationResult 
       if (options.validateCheckDigit) {
         return err(`The check digit you entered (${input[11]}) does not match the computed value (${expected}).`);
       }
-      return err(`This 12-digit number is not valid: the check digit should be ${expected}, not ${input[11]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This 12-digit number is not valid: the check digit should be ${expected}, not ${input[11]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(input, { checkDigitNote: 'Check digit verified.' });
   }
-  return err(`UPC-A uses 12 digits. You entered ${input.length}. Enter 11 digits and let Barcode Studio add the check digit, or all 12 digits.`);
+  return err(`UPC-A uses 12 digits. You entered ${input.length}. Enter 11 digits and let rsL Barcode Studio add the check digit, or all 12 digits.`);
 }
 
 function validateUpce(input: string, options: BarcodeOptions): ValidationResult {
@@ -253,7 +253,7 @@ function validateUpce(input: string, options: BarcodeOptions): ValidationResult 
         if (options.validateCheckDigit) {
           return err(`The check digit you entered (${input[7]}) does not match the UPC-E value (${expected}).`);
         }
-        return err(`This UPC-E is not valid: the check digit should be ${expected}, not ${input[7]}. Correct it, or delete it and Barcode Studio will add the right one.`);
+        return err(`This UPC-E is not valid: the check digit should be ${expected}, not ${input[7]}. Correct it, or delete it and rsL Barcode Studio will add the right one.`);
       }
       encoded = input;
       note = 'Check digit verified.';
@@ -301,7 +301,7 @@ function validateCode39(input: string, options: BarcodeOptions): ValidationResul
     encoded = input + check;
     warnings.push({ code: 'CODE39_CHECK_ADDED', message: `MOD 43 check character "${check}" will be added. Turn on strict mode to validate your own instead.` });
     if (options.validateCheckDigit) {
-      return err('Strict check-digit mode is on, but the data does not already end with the correct MOD 43 check character. Include the check character yourself, or turn strict mode off to let Barcode Studio add it.');
+      return err('Strict check-digit mode is on, but the data does not already end with the correct MOD 43 check character. Include the check character yourself, or turn strict mode off to let rsL Barcode Studio add it.');
     }
   }
   return ok(encoded, { warnings, checkDigitNote: options.code39Check ? `MOD 43 check character "${encoded[encoded.length - 1]}" will be added.` : undefined });
@@ -327,11 +327,11 @@ function validateItf14(input: string, options: BarcodeOptions): ValidationResult
       if (options.validateCheckDigit) {
         return err(`The check digit you entered (${input[13]}) does not match the computed value (${expected}).`);
       }
-      return err(`This 14-digit GTIN is not valid: the check digit should be ${expected}, not ${input[13]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This 14-digit GTIN is not valid: the check digit should be ${expected}, not ${input[13]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(input, { checkDigitNote: 'Check digit verified.' });
   }
-  return err(`ITF-14 uses 14 digits (the carton-level GTIN). You entered ${input.length}. Enter 13 digits and let Barcode Studio add the check digit, or all 14 digits.`);
+  return err(`ITF-14 uses 14 digits (the carton-level GTIN). You entered ${input.length}. Enter 13 digits and let rsL Barcode Studio add the check digit, or all 14 digits.`);
 }
 
 function validateCode128(input: string): ValidationResult {
@@ -599,7 +599,7 @@ function validateDpd(input: string, id: 'identcode' | 'leitcode', label: string,
   if (input.length === bodyLen + 1) {
     const expected = String(dpdCheckDigit(input.slice(0, -1)));
     if (input[input.length - 1] !== expected) {
-      return err(`This ${label} is not valid: the check digit should be ${expected}, not ${input[input.length - 1]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This ${label} is not valid: the check digit should be ${expected}, not ${input[input.length - 1]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(input, { checkDigitNote: 'Check digit verified.' });
   }
@@ -687,12 +687,12 @@ function validateGtinAi(
   } else if (input.length === fullLen) {
     const expected = String(gs1Mod10CheckDigit(input.slice(0, -1)));
     if (input[input.length - 1] !== expected) {
-      return err(`This ${fullLen}-digit number is not valid: the check digit should be ${expected}, not ${input[input.length - 1]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This ${fullLen}-digit number is not valid: the check digit should be ${expected}, not ${input[input.length - 1]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     gtin = input;
     note = 'Check digit verified.';
   } else {
-    return err(`${label} uses ${fullLen} digits. You entered ${input.length}. Enter ${bodyLen} digits and let Barcode Studio add the check digit, or all ${fullLen} digits.`);
+    return err(`${label} uses ${fullLen} digits. You entered ${input.length}. Enter ${bodyLen} digits and let rsL Barcode Studio add the check digit, or all ${fullLen} digits.`);
   }
   if (limitIndicator && !/^[01]/.test(gtin)) {
     return err(`GS1 DataBar Limited can only encode GTINs whose indicator digit (first digit) is 0 or 1. This number starts with "${gtin[0]}".`);
@@ -746,7 +746,7 @@ function validateIsbn(input: string, options: BarcodeOptions): ValidationResult 
     }
     const expected = String(gs1Mod10CheckDigit(compact.slice(0, 12)));
     if (compact[12] !== expected) {
-      return err(`This ISBN-13 is not valid: the check digit should be ${expected}, not ${compact[12]}. Correct the last digit, or delete it and Barcode Studio will add the right one.`);
+      return err(`This ISBN-13 is not valid: the check digit should be ${expected}, not ${compact[12]}. Correct the last digit, or delete it and rsL Barcode Studio will add the right one.`);
     }
     return ok(compact, { checkDigitNote: 'Check digit verified.' });
   }

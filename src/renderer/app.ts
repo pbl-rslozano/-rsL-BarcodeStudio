@@ -1,5 +1,5 @@
 /**
- * Barcode Studio renderer application.
+ * rsL Barcode Studio renderer application.
  * Live preview, validation, properties, presets, projects, export dialog.
  * All barcode geometry is computed with the same shared engine the exporters
  * use, so the preview is faithful to the output files.

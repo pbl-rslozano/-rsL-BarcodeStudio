@@ -114,7 +114,7 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
     const target = await askSavePath(win, {
       title: 'Export preset',
       defaultPath: path.join(app.getPath('documents'), `${String(preset?.name ?? 'preset').replace(/[<>:"/\\|?*]+/g, '_')}.bspreset.json`),
-      filters: [{ name: 'Barcode Studio preset', extensions: ['json'] }],
+      filters: [{ name: 'rsL Barcode Studio preset', extensions: ['json'] }],
     });
     if (!target) return false;
     await fsp.writeFile(target, presetFileText(preset), 'utf8');
@@ -123,7 +123,7 @@ export function registerBatchIpc(getWindow: () => BrowserWindow | null): void {
   ipcMain.handle('bem-preset-import', async () => {
     const win = getWindow();
     if (!win) return null;
-    const res = await dialog.showOpenDialog(win, { title: 'Import preset', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Barcode Studio preset', extensions: ['json'] }] });
+    const res = await dialog.showOpenDialog(win, { title: 'Import preset', properties: ['openFile', 'multiSelections'], filters: [{ name: 'rsL Barcode Studio preset', extensions: ['json'] }] });
     if (res.canceled || res.filePaths.length === 0) return null;
     const presets: ExportPreset[] = [];
     const errors: string[] = [];

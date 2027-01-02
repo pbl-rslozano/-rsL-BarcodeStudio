@@ -28,7 +28,7 @@ const buildId = `${ymd}.${build}`; // date + counter: the counter never repeats,
 const out = `/**
  * GENERATED FILE — do not edit. Regenerated on every build by scripts/bump-build.js.
  */
-export const APP_NAME = 'Barcode Studio';
+export const APP_NAME = 'rsL Barcode Studio';
 export const APP_CODE = 'BarcodeStudio';
 export const APP_VERSION = ${JSON.stringify(pkg.version)};
 export const DISPLAY_VERSION = ${JSON.stringify(displayVersion)};
@@ -39,19 +39,19 @@ export const BUILT_AT = ${JSON.stringify(builtAt)};
 export const APP_AUTHOR = ${JSON.stringify('rsLozano')};
 export const CONTACT_EMAIL = 'rslozano@gmail.com';
 
-/** rsL build stamp, always shown after the brand: "v1.3 2026 · build 20261226.47". */
+/** Build stamp, always shown after the brand: "v1.3 2026 · build 20261226.47". */
 export function buildStamp(): string {
   return \`\${DISPLAY_VERSION} · build \${BUILD_ID}\`;
 }
 
-/** "Powered by rsL Barcode Studio · v1.2 2026 · build …" (footers, reports). */
+/** "rsL Barcode Studio by rsLozano · v1.2 2026 · build …" (footers, reports). */
 export function poweredBy(): string {
-  return \`Powered by rsL \${APP_NAME} · \${buildStamp()}\`;
+  return \`\${APP_NAME} by \${APP_AUTHOR} · \${buildStamp()}\`;
 }
 
 /** Full creator string used in export metadata. */
 export function creatorString(): string {
-  return \`rsL \${APP_NAME} \${DISPLAY_VERSION} (build \${BUILD_ID}) — created by \${APP_AUTHOR}\`;
+  return \`\${APP_NAME} \${DISPLAY_VERSION} (build \${BUILD_ID}) — created by \${APP_AUTHOR}\`;
 }
 `;
 const genDir = path.join(root, 'src', 'generated');

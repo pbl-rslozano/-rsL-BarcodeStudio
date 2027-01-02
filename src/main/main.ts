@@ -1,5 +1,5 @@
 /**
- * Barcode Studio — Electron main process.
+ * rsL Barcode Studio — Electron main process.
  *
  * Security model: contextIsolation on, no Node integration in the renderer,
  * all file access through the narrow IPC surface below. The application makes
@@ -80,7 +80,8 @@ function createWindow(): void {
     height: Number(process.env.RSL_WIN_H) || 768,
     minWidth: 380,
     minHeight: 560,
-    title: `rsL ${APP_NAME} · ${DISPLAY_VERSION} · build ${BUILD_ID}`,
+    icon: path.join(__dirname, '..', 'renderer', 'icon.png'),
+    title: `${APP_NAME} · ${DISPLAY_VERSION} · build ${BUILD_ID}`,
     backgroundColor: '#0B1B33',
     show: false,
     autoHideMenuBar: true,
@@ -158,7 +159,7 @@ ipcMain.handle('open-project-dialog', async () => {
     defaultPath: app.getPath('documents'),
     properties: ['openFile'],
     filters: [
-      { name: 'Barcode Studio projects', extensions: ['bsproj'] },
+      { name: 'rsL Barcode Studio projects', extensions: ['bsproj'] },
       { name: 'All files', extensions: ['*'] },
     ],
   });
@@ -189,7 +190,7 @@ ipcMain.handle('save-project-dialog', async (_e, defaultName: string) => {
   return askSavePath(mainWindow, {
     title: 'Save barcode project',
     defaultPath: path.join(app.getPath('documents'), sanitizeFileName(defaultName) + '.bsproj'),
-    filters: [{ name: 'Barcode Studio projects', extensions: ['bsproj'] }],
+    filters: [{ name: 'rsL Barcode Studio projects', extensions: ['bsproj'] }],
   });
 });
 

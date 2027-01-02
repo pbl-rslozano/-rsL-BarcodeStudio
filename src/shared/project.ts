@@ -45,11 +45,11 @@ export function parseProject(json: string): ParsedProject {
   }
   const p = obj as Record<string, unknown>;
   if (p.schema !== PROJECT_SCHEMA) {
-    return { ok: false, error: 'This file was not created by Barcode Studio (unrecognised schema).' };
+    return { ok: false, error: 'This file was not created by rsL Barcode Studio (unrecognised schema).' };
   }
   const version = typeof p.version === 'number' ? p.version : 0;
   if (version > PROJECT_VERSION) {
-    return { ok: false, error: `This project was created by a newer version of Barcode Studio (format v${version}). Please update the application.` };
+    return { ok: false, error: `This project was created by a newer version of rsL Barcode Studio (format v${version}). Please update the application.` };
   }
 
   // v1 = current. Migration point: switch (version) { case 0: ... } for future formats.

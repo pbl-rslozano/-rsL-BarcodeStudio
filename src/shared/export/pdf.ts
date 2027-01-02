@@ -51,7 +51,7 @@ export async function exportPdfLike(
   const pdf = await PDFDocument.create();
   pdf.setTitle(titleFor(geom, settings));
   pdf.setSubject(`Barcode (${geom.symbology}) — encoded data: ${geom.encodedData}`);
-  pdf.setKeywords(['barcode', geom.symbology, 'Barcode Studio', 'rsLozano']);
+  pdf.setKeywords(['barcode', geom.symbology, 'rsL Barcode Studio', 'rsLozano']);
   pdf.setProducer(creatorString());
   pdf.setCreator(
     flavour === 'ai'
@@ -242,9 +242,9 @@ export async function exportMultiPagePdf(
   settings: ExportSettings,
 ): Promise<PdfLikeResult> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Barcode Studio batch — ${settings.fileName}`);
+  pdf.setTitle(`rsL Barcode Studio batch — ${settings.fileName}`);
   pdf.setSubject(`Batch of ${geoms.length} barcodes`);
-  pdf.setKeywords(['barcode', 'batch', 'Barcode Studio', 'rsLozano']);
+  pdf.setKeywords(['barcode', 'batch', 'rsL Barcode Studio', 'rsLozano']);
   pdf.setProducer(creatorString());
   pdf.setCreator(creatorString());
   pdf.setCreationDate(new Date());

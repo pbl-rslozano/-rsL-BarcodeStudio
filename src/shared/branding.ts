@@ -1,6 +1,6 @@
 /**
  * Application branding (rsL App Identity System): re-exports the generated
- * build identity. The brand order is always monogram → "rsL Barcode Studio"
+ * build identity. The brand order is always logo → "rsL Barcode Studio"
  * → "by rsLozano" → build stamp.
  */
 export {

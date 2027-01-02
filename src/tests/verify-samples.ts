@@ -115,7 +115,7 @@ async function main(): Promise<void> {
   fs.writeFileSync(path.join(OUT_DIR, 'verification-summary.json'), JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2));
 
   const okCount = rows.filter((r) => r.verification?.ok).length;
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Barcode Studio — export verification</title>
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>rsL Barcode Studio — export verification</title>
 <style>body{font-family:'Segoe UI',Arial,sans-serif;max-width:900px;margin:32px auto;color:#111827}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #d1d5db;padding:6px 10px;font-size:13px;text-align:left}
 th{background:#f3f4f6}.pass{color:#166534;font-weight:600}.fail{color:#b91c1c;font-weight:600}</style></head><body>

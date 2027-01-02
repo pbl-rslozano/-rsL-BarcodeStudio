@@ -141,7 +141,7 @@ verification report — never presented as a successful decode.
   encoder's track geometry. Human-readable text for these types mirrors the
   encoder's own output (including postal formatting such as "56.310 243.041 4").
 - Code 93: the encoder's raw output omits the mandatory C/K check characters,
-  so Barcode Studio computes and appends them itself (verified by decode
+  so rsL Barcode Studio computes and appends them itself (verified by decode
   round-trip). The human-readable line shows the data without the checks.
 - Batch generation is limited to 20 lines per run (matching the reference
   generator). Multi-page PDF pages are sized per-symbol; batch items share
@@ -157,12 +157,8 @@ verification report — never presented as a successful decode.
 ## v1.2 2026 additions — rsL identity system, EAN-13 parity, known limits
 
 ### Not changed / still limited
-- **Windows executable metadata**: the portable build reuses the v1.1.0 Electron 33.4.11
-  runtime with a new `app.asar`. The `.exe` file was renamed to `rsL Barcode Studio.exe`,
-  but its embedded Windows version resource and icon still say "Barcode Studio 1.1.0"
-  (rewriting them needs `rcedit`/Wine, unavailable in the build environment). Run the
-  included GitHub Actions workflow on a Windows runner to produce a fully re-stamped
-  NSIS installer.
+- **Windows program file**: still called `rsL Barcode Studio.exe`, in a folder of the same name, so that updates,
+  settings and licenses keep working. Its icon and details say "rsL Barcode Studio".
 - **Not code-signed** (unchanged) — SmartScreen shows a one-time warning.
 - **Translations**: the app and its reports are in English only (from build 20261223).
   The other 17 catalogs, including Arabic, are machine-drafted and stay switched off

@@ -21,7 +21,7 @@
     "dist:linux": "npm run build && node scripts/dist-linux.js",
     "dist:android": "npm run build:web && node scripts/dist-android.js",
     "dist:light": "npm run build:web && node scripts/dist-desktop.js",
-    "gen:icon": "node dist/scripts/gen-icon.js",
+    "gen:icon": "node scripts/make-icons.js",
     "gen:licenses": "node dist/scripts/gen-licenses.js"
   },
   "dependencies": {

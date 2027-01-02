@@ -1,5 +1,5 @@
 /**
- * Shared type definitions for Barcode Studio.
+ * Shared type definitions for rsL Barcode Studio.
  * These types are used by the main process, the renderer, and the tests.
  */
 

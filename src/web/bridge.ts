@@ -269,7 +269,7 @@ const barcodeAPI = {
   },
   saveProjectDialog: async (name: string) => {
     const { shell, port } = await ready;
-    if (shell.desktop) return shell.desktop.saveDialog(name, { name: 'Barcode Studio projects', extensions: ['bsproj'] });
+    if (shell.desktop) return shell.desktop.saveDialog(name, { name: 'rsL Barcode Studio projects', extensions: ['bsproj'] });
     const wanted = await askName('Save project', 'Project name', path.basename(name, PROJECT));
     if (!wanted) return null;
     const id = cleanName(wanted);
@@ -279,7 +279,7 @@ const barcodeAPI = {
   openProjectDialog: async () => {
     const { shell, port } = await ready;
     if (shell.desktop) {
-      const p = await shell.desktop.openDialog({ name: 'Barcode Studio projects', extensions: ['bsproj'] });
+      const p = await shell.desktop.openDialog({ name: 'rsL Barcode Studio projects', extensions: ['bsproj'] });
       return p ? readProject(p) : null;
     }
     return openProjectList({ port, collections: COLLECTIONS.filter((c) => c !== 'license' && c !== 'meta'), openFile: (accept) => openText(accept, 50 * 1024 * 1024),

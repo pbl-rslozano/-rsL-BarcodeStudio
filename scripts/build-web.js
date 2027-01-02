@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(out, 'index.html'), html);
 
 for (const size of [192, 512]) fs.copyFileSync(path.join(root, 'assets', 'app-icon', `icon-${size}.png`), path.join(out, `icon-${size}.png`));
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
-  name: `rsL ${APP_NAME}`, short_name: APP_NAME, description: `Offline barcode generator ${DISPLAY_VERSION}`,
+  name: APP_NAME, short_name: APP_NAME, description: `Offline barcode generator ${DISPLAY_VERSION}`,
   start_url: './', scope: './', display: 'standalone', background_color: '#0B1B33', theme_color: '#0B1B33',
   icons: [192, 512].map((s) => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })),
 }, null, 2));

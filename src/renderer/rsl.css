@@ -1,5 +1,5 @@
 /* =====================================================================
-   rsL Application Identity System — Barcode Studio shell (v1.2 2026)
+   rsL Application Identity System — rsL Barcode Studio shell (v1.2 2026)
    Brand recedes, function leads. Logical properties throughout (RTL).
    ===================================================================== */
 
@@ -75,20 +75,20 @@ html[data-script="indic"] body { font-family: Inter, "Nirmala UI", "Noto Sans De
 }
 .appbar-spacer { flex: 1; min-width: 8px; }
 
-/* ---- rsL brand block: monogram → rsL App → by rsLozano → build ---- */
+/* ---- Brand block: logo → app name → by rsLozano → build ---- */
 .brand-slot { flex: 0 1 auto; min-width: 0; }
 .rsl-brand { display: flex; align-items: center; gap: 9px; max-width: 340px; min-width: 0; direction: ltr; unicode-bidi: isolate; }
-.rsl-mono { width: 40px; height: 32px; flex: 0 0 auto; display: block; }
+.rsl-mono { width: 38px; height: 38px; flex: 0 0 auto; display: block; cursor: pointer; transition: transform 160ms var(--ease); }
+.rsl-reduced .rsl-mono { transition: none; cursor: default; }
 .rsl-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .rsl-name { font-family: var(--font-brand); font-weight: 700; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
-.rsl-r { background: linear-gradient(90deg, #4d8bff, #9a5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rsl-app {
   background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, #7fb0ff 50%, #0755F5 56%, #7524F4 62%, #ffffff 72%, #ffffff 100%);
   background-size: 300% 100%; background-position: 100% 0;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: rsl-shine 7s var(--ease) infinite;
 }
-@keyframes rsl-shine { 0%, 78% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+@keyframes rsl-shine { 0%, 78% { background-position: 120% 0; } 100% { background-position: 0% 0; } }
 .rsl-paused .rsl-app, .rsl-reduced .rsl-app { animation: none; }
 .rsl-meta { font-size: 10px; font-weight: 300; letter-spacing: .01em; color: var(--meta-on-bar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .rsl-build { font-family: var(--font-mono); font-size: 9px; letter-spacing: -.01em; }

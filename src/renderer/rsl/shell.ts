@@ -10,6 +10,7 @@ import { APP_NAME, DISPLAY_VERSION, BUILD_ID, poweredBy, buildStamp } from '../.
 import { FEATURE_CUSTOMER_DETAILS } from '../../shared/edition';
 import { DEFAULT_LOGO_IS_OFFICIAL } from '../../generated/default-logo';
 import { brandBlockHtml } from './brand';
+import { wireLogo } from './logo-motion';
 import { FLAGS } from './flags';
 import { LANGS, LANG_CHOICE, t, setLang, lang, onLangChange, isolate, catalogStatus, proposedLang, fmtDate, langByCode } from './i18n';
 import {
@@ -105,14 +106,14 @@ export function renderContext(): void {
   if (!FEATURE_CUSTOMER_DETAILS) {
     ctx.textContent = pageName();
     ctx.title = pageName();
-    document.title = `${pageName()} — rsL ${APP_NAME} ${DISPLAY_VERSION} · build ${BUILD_ID}`;
+    document.title = `${pageName()} — ${APP_NAME} ${DISPLAY_VERSION} · build ${BUILD_ID}`;
     return;
   }
   const c = getIdentity().customer;
   const parts = [isolate(c.shortName), c.site, pageName()].filter(Boolean);
   ctx.textContent = parts.join(' · ');
   ctx.title = `${c.legalName}${c.site ? ' · ' + c.site : ''}`;
-  document.title = `${pageName()} · ${c.shortName} — rsL ${APP_NAME} ${DISPLAY_VERSION} · build ${BUILD_ID}`;
+  document.title = `${pageName()} · ${c.shortName} — ${APP_NAME} ${DISPLAY_VERSION} · build ${BUILD_ID}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -354,8 +355,8 @@ export function showSplash(): Promise<void> {
       <button type="button" class="splash-skip" id="splash-skip">${esc(t('splash.skip'))}</button></div>`;
     el.hidden = false;
     const reduce = reducedMotion();
-    mono.splash = mountMono3D($('splash-3d'), { reducedMotion: reduce });
-    const target = FEATURE_CUSTOMER_DETAILS ? id.customer.legalName : `rsL ${APP_NAME}`;
+    mono.splash = mountMono3D($('splash-3d'), { reducedMotion: reduce, play: 'to-bars' });
+    const target = FEATURE_CUSTOMER_DETAILS ? id.customer.legalName : `${APP_NAME}`;
     const nameEl = $('splash-name');
     const finish = () => {
       if (done) return;
@@ -399,7 +400,7 @@ export function openAbout(): void {
   d.innerHTML = `${dlgHead('about-title', t('about.title'))}
     <div class="about-hero"><div class="about-3d" id="about-3d"></div>
       <div>${brandBlockHtml(effectiveTheme() === 'light')}
-        <div class="about-stamp" dir="ltr">rsL ${esc(APP_NAME)} · ${esc(buildStamp())}</div></div></div>
+        <div class="about-stamp" dir="ltr">${esc(APP_NAME)} · ${esc(buildStamp())}</div></div></div>
     <div class="dlg-body">
       <p>${esc(t(document.documentElement.dataset.lookup ? 'about.offlineAsk' : 'about.offline'))}</p>
       <p class="hint">${esc(t('about.verifyNote'))}</p>
@@ -416,7 +417,7 @@ export function openAbout(): void {
   if (!d.open) d.showModal();
   // Dispose any previous instance first; each close handler disposes only its own instance.
   mono.about?.dispose();
-  const inst = mountMono3D($('about-3d'), { reducedMotion: reducedMotion() });
+  const inst = mountMono3D($('about-3d'), { reducedMotion: reducedMotion(), play: 'once' });
   mono.about = inst;
   wireClose(d, () => { inst.dispose(); if (mono.about === inst) mono.about = undefined; });
 }
@@ -623,6 +624,7 @@ export async function initShell(init: ShellInit): Promise<void> {
   mqReduce.addEventListener('change', applyMotion);
 
   $('brand-slot').innerHTML = brandBlockHtml();
+  wireLogo(reducedMotion);
   $('storage-banner').hidden = getStorageKind() !== 'session';
   // Brand shine pauses when the tab is hidden.
   document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('rsl-paused', document.hidden));

@@ -14,6 +14,8 @@ for (const f of ['index.html', 'styles.css', 'rsl.css', 'batch-manager.css']) {
   fs.copyFileSync(path.join(root, 'src', 'renderer', f), path.join(outDir, f));
 }
 
+fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(outDir, 'icon.png')); // window icon
+
 // Vendored fonts (SIL OFL 1.1) — @fontsource packages pinned in package.json.
 const fontDir = path.join(outDir, 'fonts');
 fs.mkdirSync(fontDir, { recursive: true });

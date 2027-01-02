@@ -1,17 +1,61 @@
-# Barcode Studio
+<p align="center"><img src="assets/app-icon/barcode-studio-logo.webp" width="220" alt="The rsL Barcode Studio logo: an atom that turns into a barcode and back"></p>
 
-> **Edition: v1.3-free.** No license system. Customer details are switched off by
-> `FEATURE_CUSTOMER_DETAILS` in `src/shared/edition.ts` (set it to `true` and rebuild
-> to turn them back on). See `docs/CHANGELOG-v1.3-free.md`.
+# rsL Barcode Studio
 
-An offline desktop application for Windows and Linux, for creating, validating, verifying and
-exporting standards-compliant barcodes. **Created by rsLozano.**
+**A free, offline app for making, checking and exporting barcodes. By rsLozano.**
 
-![screenshot](../download/barcode-studio-verification/ui/main-window.png)
+rsL Barcode Studio turns your product data into barcodes that are ready for packaging and
+labels. It supports 38 barcode types and checks the data against the rules of each type. For 23 of
+them it also reads the exported barcode back, to confirm that it holds what you typed. It is free of charge, for Windows and Linux.
 
-v1.1.0 — extended symbology coverage (38 types), batch generation (1–20 at
-once), standard size profiles with *Restore default sizes*, and an incremental
-build number embedded in the app and every export.
+![rsL Barcode Studio with an EAN-13 barcode in the live preview](docs/images/main-window.png)
+
+## The idea behind the logo
+
+Everything around an atom is held by its nucleus. A barcode works the same way: a
+few bars hold the identity of a whole product.
+
+The logo shows that idea. It is an atom with a nucleus made of red bars. When it
+moves, the dots travel round the orbits, then the orbits, dots and nucleus straighten into a
+barcode, a red scan line passes over it, and the atom opens again. That is also
+what the app does: it starts with the core data and gives it a form that a
+scanner can read.
+
+You see the animation when the app starts and when you open About. Click the logo to play it
+again. It stays still when your computer is set to reduce motion. The bars in the logo are a
+picture and do not hold a number.
+
+## What you can do with it
+
+- **Make** retail, carton, shipping, healthcare, postal and 2D barcodes, including EAN-13, UPC-A,
+  ITF-14, GS1-128, GS1 DataMatrix and QR Code.
+- **Check** check digits, GS1 data, sizes, quiet zones and contrast before you
+  print. Messages say in plain language what to change.
+- **Export** to AI, SVG, PDF, EPS, DXF, PNG, JPEG and TIFF at exact sizes.
+- **Work in batches** and get a printable verification report.
+- **Start from a GS1 link**: paste it, and the app makes the barcode from its product number.
+- **Stay offline.** There is no account and no tracking. The app goes online only when you press
+  *Get product details*, and then sends only the product number to GS1 Saudi Arabia.
+
+The checks in the app help before printing. They do not replace testing a printed
+sample with a real scanner or a barcode verifier.
+
+## New logo
+
+From build 52 the app has this logo of its own. The name, the owner and the functions are
+the same, and your projects and settings keep working when you update.
+
+rsL Barcode Studio is an independent product. It is not connected with other products
+called Barcode Studio. It is built with Electron, and is not affiliated with or
+endorsed by the Electron project or the OpenJS Foundation. Product names
+mentioned here belong to their owners.
+
+## About this edition
+
+The free edition (v1.3-free) has no license system. Customer details are switched off by
+`FEATURE_CUSTOMER_DETAILS` in `src/shared/edition.ts` (set it to `true` and rebuild
+to turn them back on). Ready-made installers are on the `downloads` branch. The build number is in
+`build.json`, and the changes are in `docs/CHANGELOG-v1.3-free.md`.
 
 ## Feature summary
 
@@ -78,7 +122,7 @@ build number embedded in the app and every export.
   preview opens the export dialog, focus-visible states, ARIA live regions).
 - **Provenance in every file** — export metadata (PDF producer/creator, EPS
   `%%Creator`, SVG `<desc>`, DXF comment) embeds
-  `Barcode Studio <version> (build <date>.<counter>) — created by rsLozano`. The
+  `rsL Barcode Studio <version> (build <date>.<counter>) — created by rsLozano`. The
   counter goes up with every compile and never repeats (`build.json`,
   `scripts/build-number.js`) and is shown in the title bar, the About dialog and
   the top bar.
@@ -106,12 +150,12 @@ Two supported paths:
 
 1. **On Windows (or any machine):** push this project to a GitHub repository —
    the included workflow `.github/workflows/build-windows.yml` builds the
-   NSIS installer (`BarcodeStudio-Setup-1.1.0.exe`) on `windows-latest` and
+   NSIS installer (`rsL-BarcodeStudio-Setup-<version>.exe`) on `windows-latest` and
    uploads it as an artifact.
 2. **Locally on Windows:** `npm ci && npm run build && npx electron-builder --win nsis --x64`.
    The output is written to `release/`.
 
-A ready-made **portable build** (`release/win-unpacked/Barcode Studio.exe`) is
+A ready-made **portable build** (`release/win-unpacked/rsL Barcode Studio.exe`) is
 also produced by the same pipeline; it runs on Windows 10/11 x64 without
 installation.
 
