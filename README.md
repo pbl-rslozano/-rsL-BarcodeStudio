@@ -1,8 +1,15 @@
-# rsL Barcode Studio v1.3-free 2026 (build 20261231.49)
+# rsL Barcode Studio v1.3-free 2027 (build 20270102.52)
 
-App for Windows and Linux to create, check and export production-ready barcodes
+Free app for Windows and Linux to create, check and export production-ready barcodes
 (EAN/UPC, GS1-128, ITF-14, QR, Data Matrix and more). Batch Export Manager
 writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
+
+## New in build 20270102.52
+
+- **New logo:** an atom whose nucleus is made of bars. It turns into a barcode and back when the
+  app starts, when you open About and when you click it. The name and the functions are the same.
+
+The Windows installer of this build has not been tested on Windows yet.
 
 ## New in build 20261231.49
 
@@ -13,14 +20,12 @@ writes SVG, PDF, EPS, AI, DXF, PNG, JPEG, TIFF and BMP in one run.
   with or endorsed by GS1.
 - **Second-level check:** the verification report compares the barcode with a GS1 link.
 
-The Windows installer of this build has not been tested on Windows yet.
-
 ## Download for Windows
 
-- **rsL-BarcodeStudio-v1.3-free-build49-windows-full-setup.exe**: Windows installer (64-bit).
+- **rsL-BarcodeStudio-v1.3-free-build52-windows-full-setup.exe**: Windows installer (64-bit).
   Installs for the current user only (no admin rights needed), adds Start
   menu and desktop shortcuts, and an uninstaller in Settings > Apps.
-- SHA-256: `16cd690f8be1dcef38eac9c9d6de4e68944feb082b5e25d5a5745b6e0ddeadfa`
+- SHA-256: `521a2baa2a5ff0a6310138049e2bbc0c747663bbfae4c138d262b29271375671`
 
 The installer is not code-signed, so Windows SmartScreen may show
 "Windows protected your PC" the first time. Click **More info > Run anyway**.
@@ -28,28 +33,28 @@ The installer is not code-signed, so Windows SmartScreen may show
 ## Download for Linux (64-bit Intel/AMD)
 
 **Ubuntu, Debian, Linux Mint:** download
-`rsL-BarcodeStudio-v1.3-free-build49-linux-amd64.deb`, then in the download folder run:
+`rsL-BarcodeStudio-v1.3-free-build52-linux-amd64.deb`, then in the download folder run:
 
 ```
-sudo apt install ./rsL-BarcodeStudio-v1.3-free-build49-linux-amd64.deb
+sudo apt install ./rsL-BarcodeStudio-v1.3-free-build52-linux-amd64.deb
 ```
 
 The app is then in your applications menu as **rsL Barcode Studio**. To remove
 it: `sudo apt remove rsl-barcode-studio`.
 
-SHA-256: `aee8437c0d8cb41747c3a9e44bcef5a6affb6915a7e9c1cc148c009007e1e3ce`
+SHA-256: `8a034626b4ad689555a1efcc0af4662e7b71cf751fc65be14d500c2471fb0543`
 
 **Other distributions (Fedora, Arch, openSUSE and so on):** download
-`rsL-BarcodeStudio-v1.3-free-build49-linux-x86_64.AppImage`, then run:
+`rsL-BarcodeStudio-v1.3-free-build52-linux-x86_64.AppImage`, then run:
 
 ```
-chmod +x rsL-BarcodeStudio-v1.3-free-build49-linux-x86_64.AppImage
-./rsL-BarcodeStudio-v1.3-free-build49-linux-x86_64.AppImage
+chmod +x rsL-BarcodeStudio-v1.3-free-build52-linux-x86_64.AppImage
+./rsL-BarcodeStudio-v1.3-free-build52-linux-x86_64.AppImage
 ```
 
 It needs FUSE 2 (`fuse-libs` on Fedora, `fuse2` on Arch).
 
-SHA-256: `9643d600436de2d29b37f6b73aca3b297b7b93092cf3e7a7637ee0f7fcb45f89`
+SHA-256: `25fe25a4af4ef469ae46810ff2092d55ac66167f605527e93fe2f10d3b8fe358`
 
 All three files are complete downloads: click the file above, then **Download raw file**.
 The Linux version is tested on Ubuntu 24.04 only.
